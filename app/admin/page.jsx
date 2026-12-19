@@ -50,6 +50,8 @@ export default function AdminCmsPage() {
   const [adminPass, setAdminPass] = useState('noomi2026');
   const [authError, setAuthError] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState('');
 
   const [heroForm, setHeroForm] = useState({
     id: '',
@@ -171,13 +173,20 @@ export default function AdminCmsPage() {
     );
   }
 
-  const handleFileUpload = async (e, onSuccess) => {
+  const handleFileUpload = async (e, folderKey, onSuccess) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadError('');
+    setUploadProgress(0);
     setUploading(true);
     try {
-      const res = await uploadMediaFile(file);
+      const res = await uploadMediaFile(file, {
+        folderKey,
+        onProgress: (pct) => setUploadProgress(pct),
+      });
       onSuccess(res);
+    } catch (err) {
+      setUploadError(err.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -261,6 +270,25 @@ export default function AdminCmsPage() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 md:px-8 pt-6 space-y-6">
+        {uploading && (
+          <div className="rounded-2xl bg-white p-4 border border-gold/40 space-y-2">
+            <div className="flex justify-between text-xs font-semibold text-plum">
+              <span>Uploading media to ImageKit...</span>
+              <span className="tabular-nums">{uploadProgress}%</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-plum/10 overflow-hidden">
+              <div
+                className="h-full bg-gold transition-all duration-150"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+          </div>
+        )}
+        {uploadError && (
+          <p className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+            {uploadError}
+          </p>
+        )}
         {activeTab === 'hero' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form
@@ -322,7 +350,9 @@ export default function AdminCmsPage() {
                   accept="image/*"
                   className="hidden"
                   onChange={(e) =>
-                    handleFileUpload(e, (res) => setHeroForm((f) => ({ ...f, image: res.url })))
+                    handleFileUpload(e, 'banners', (res) =>
+                      setHeroForm((f) => ({ ...f, image: res.url }))
+                    )
                   }
                 />
               </label>
@@ -440,12 +470,12 @@ export default function AdminCmsPage() {
                   accept="image/*,video/mp4,video/webm"
                   className="hidden"
                   onChange={(e) =>
-                    handleFileUpload(e, (res) =>
+                    handleFileUpload(e, 'reels', (res) =>
                       setReelForm((f) => ({
                         ...f,
                         mediaType: res.mediaType,
                         mediaUrl: res.url,
-                        posterUrl: res.mediaType === 'image' ? res.url : f.posterUrl,
+                        posterUrl: res.posterUrl || (res.mediaType === 'image' ? res.url : f.posterUrl),
                       }))
                     )
                   }
@@ -597,7 +627,9 @@ export default function AdminCmsPage() {
                   accept="image/*"
                   className="hidden"
                   onChange={(e) =>
-                    handleFileUpload(e, (res) => setProdForm((f) => ({ ...f, imageUrl: res.url })))
+                    handleFileUpload(e, 'products', (res) =>
+                      setProdForm((f) => ({ ...f, imageUrl: res.url }))
+                    )
                   }
                 />
               </label>
