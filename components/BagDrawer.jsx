@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   X,
   Plus,
@@ -51,6 +52,18 @@ export default function BagDrawer() {
     customNotes: '',
   });
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isBagOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsBagOpen(false);
+        setStep('bag');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isBagOpen, setIsBagOpen]);
 
   if (!isBagOpen) return null;
 
@@ -166,12 +179,19 @@ export default function BagDrawer() {
               </a>
             </div>
           ) : cart.length === 0 ? (
-            <div className="py-16 text-center space-y-3">
+            <div className="py-16 text-center space-y-4">
               <ShoppingBag className="h-12 w-12 text-plum/30 mx-auto" />
               <p className="font-editorial text-2xl text-plum">Your bag is empty</p>
               <p className="text-sm text-obsidian/65">
                 Explore our Imported Nidha abayas and custom-tailored silhouettes.
               </p>
+              <Link
+                href="/collections"
+                onClick={() => setIsBagOpen(false)}
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-plum px-7 text-sm font-semibold text-gold hover:bg-plum-deep transition-colors"
+              >
+                Explore Collection
+              </Link>
             </div>
           ) : step === 'bag' ? (
             <>

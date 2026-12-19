@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -11,11 +11,9 @@ import {
   Grid,
   User,
   X,
-  ChevronDown,
-  ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { BRAND, CURRENCIES } from '@/lib/constants';
+import { CURRENCIES } from '@/lib/constants';
 
 export default function HeaderNav() {
   const pathname = usePathname();
@@ -31,7 +29,14 @@ export default function HeaderNav() {
     products,
   } = useStore();
 
-  const [megaOpen, setMegaOpen] = useState(false);
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsSearchOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isSearchOpen, setIsSearchOpen]);
 
   const searchResults = searchQuery.trim()
     ? products.filter(
@@ -45,34 +50,22 @@ export default function HeaderNav() {
   const navLinks = [
     { href: '/collections', label: 'Collections' },
     { href: '/wardrobe', label: 'Wardrobe' },
-    { href: '/atelier', label: 'Atelier & 3D' },
+    { href: '/atelier', label: 'Atelier' },
     { href: '/about', label: 'About' },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-plum/10 backdrop-blur-md bg-alabaster/85">
-        <div className="mx-auto flex h-14 md:h-20 max-w-7xl items-center justify-between px-4 md:px-8">
-          <div className="flex items-center gap-3 md:gap-6">
-            <div className="relative">
-              <label htmlFor="currency-select" className="sr-only">
-                Select Currency
-              </label>
-              <select
-                id="currency-select"
-                aria-label="Select Currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="min-h-[48px] md:min-h-[40px] cursor-pointer rounded-full border border-plum/20 bg-white/70 px-3 text-xs font-semibold tracking-wider text-plum focus:outline-none focus:ring-2 focus:ring-gold"
-              >
-                {Object.values(CURRENCIES).map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+      {/* 36px Thin Announcement Bar */}
+      <div className="h-9 bg-plum text-gold flex items-center justify-center px-4 text-[11px] sm:text-xs font-medium tracking-[0.18em] uppercase text-center">
+        <span>World Wide Shipping &bull; Custom Sizing (52–60) &bull; India COD Available</span>
+      </div>
 
+      {/* Balanced 3-Column Sticky Header (72px Desktop / 56px Mobile) */}
+      <header className="sticky top-0 z-40 border-b border-plum/10 backdrop-blur-md bg-alabaster/90">
+        <div className="mx-auto grid h-14 md:h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 md:px-8 gap-2">
+          {/* Left Column: 4 Concise Links (Desktop) / Currency (Mobile) */}
+          <div className="flex items-center justify-start">
             <nav
               aria-label="Primary Navigation"
               className="hidden lg:flex items-center gap-6 text-sm font-medium tracking-wide text-obsidian/80"
@@ -93,37 +86,66 @@ export default function HeaderNav() {
                   </Link>
                 );
               })}
-              <button
-                type="button"
-                onMouseEnter={() => setMegaOpen(true)}
-                onClick={() => setMegaOpen((v) => !v)}
-                className="inline-flex items-center gap-1 text-obsidian/80 hover:text-plum"
-              >
-                Sizing &amp; Craft <ChevronDown className="h-3.5 w-3.5" />
-              </button>
             </nav>
+
+            <div className="lg:hidden">
+              <label htmlFor="currency-select-mobile" className="sr-only">
+                Select Currency
+              </label>
+              <select
+                id="currency-select-mobile"
+                aria-label="Select Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="min-h-[40px] cursor-pointer rounded-full border border-plum/20 bg-white/80 px-2.5 text-xs font-semibold text-plum focus:outline-none focus:ring-2 focus:ring-gold"
+              >
+                {Object.values(CURRENCIES).map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
+          {/* Center Column: True-Centered Tracked Uppercase Wordmark */}
           <Link
             href="/"
             className="flex flex-col items-center text-center group"
             aria-label="Noomi Abayas Home"
           >
-            <span className="font-editorial text-xl md:text-2xl font-semibold tracking-[0.26em] text-plum group-hover:text-gold transition-colors">
+            <span className="font-editorial text-xl md:text-[26px] font-semibold tracking-[0.28em] uppercase text-plum group-hover:text-gold transition-colors whitespace-nowrap">
               NOOMI ABAYAS
-            </span>
-            <span className="hidden md:block text-[10px] tracking-[0.3em] uppercase text-obsidian/60">
-              {BRAND.tagline}
             </span>
           </Link>
 
-          <div className="flex items-center gap-1 md:gap-3">
+          {/* Right Column: INR ₹ + Search + Account + Bag */}
+          <div className="flex items-center justify-end gap-1.5 md:gap-2.5">
+            <div className="hidden lg:block">
+              <label htmlFor="currency-select" className="sr-only">
+                Select Currency
+              </label>
+              <select
+                id="currency-select"
+                aria-label="Select Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="min-h-[40px] cursor-pointer rounded-full border border-plum/20 bg-white/80 px-3 text-xs font-semibold tracking-wider text-plum focus:outline-none focus:ring-2 focus:ring-gold"
+              >
+                {Object.values(CURRENCIES).map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Open Search"
               data-testid="open-search-btn"
-              className="flex h-12 w-12 items-center justify-center rounded-full text-plum hover:bg-plum/5 transition-colors"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-plum hover:bg-plum/5 transition-colors"
             >
               <Search className="h-5 w-5" />
             </button>
@@ -131,7 +153,7 @@ export default function HeaderNav() {
             <Link
               href="/account"
               aria-label="Client Account"
-              className="hidden md:flex h-12 w-12 items-center justify-center rounded-full text-plum hover:bg-plum/5 transition-colors"
+              className="hidden md:flex h-11 w-11 items-center justify-center rounded-full text-plum hover:bg-plum/5 transition-colors"
             >
               <User className="h-5 w-5" />
             </Link>
@@ -141,83 +163,16 @@ export default function HeaderNav() {
               onClick={() => setIsBagOpen(true)}
               aria-label="Open Shopping Bag"
               data-testid="desktop-bag-btn"
-              className="hidden md:flex relative h-12 items-center gap-2 rounded-full bg-plum px-4 text-sm font-medium text-alabaster hover:bg-plum-deep transition-colors"
+              className="hidden md:flex relative h-11 items-center gap-2 rounded-full bg-plum px-4 text-sm font-medium text-alabaster hover:bg-plum-deep transition-colors tabular-nums"
             >
               <ShoppingBag className="h-4 w-4 text-gold" />
               <span>Bag ({bagCount})</span>
             </button>
           </div>
         </div>
-
-        {megaOpen && (
-          <div
-            onMouseLeave={() => setMegaOpen(false)}
-            className="hidden lg:block border-t border-plum/10 bg-alabaster/95 backdrop-blur-lg px-8 py-6"
-          >
-            <div className="mx-auto grid max-w-5xl grid-cols-3 gap-8">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-gold mb-2">
-                  Signature Fabrics
-                </p>
-                <ul className="space-y-2 text-sm text-obsidian/80">
-                  <li>
-                    <Link href="/collections" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Premium Imported Korean Nidha
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/collections" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Silk-Touch Matte Nidha
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/atelier" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Interactive 3D Drape Physics
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-gold mb-2">
-                  Chemmad Bespoke Atelier
-                </p>
-                <ul className="space-y-2 text-sm text-obsidian/80">
-                  <li>
-                    <Link href="/atelier" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Height-to-Length Chart (52–60)
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Worldwide DHL Express &amp; India COD
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/checkout" onClick={() => setMegaOpen(false)} className="hover:text-plum">
-                      Express Checkout
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div className="rounded-2xl bg-plum p-4 text-alabaster">
-                <p className="font-editorial text-lg text-gold">1-Click WhatsApp Stylist</p>
-                <p className="mt-1 text-xs text-alabaster/80">
-                  Need help with sizing or custom colors? Chat directly with our Malappuram boutique.
-                </p>
-                <a
-                  href={`https://wa.me/${BRAND.primaryWhatsApp}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-block text-xs font-semibold underline decoration-gold underline-offset-4"
-                >
-                  {BRAND.phones[0]} →
-                </a>
-              </div>
-            </div>
-          </div>
-        )}
       </header>
 
+      {/* Instant Search Overlay */}
       {isSearchOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-obsidian/60 backdrop-blur-sm p-4 pt-16">
           <div className="w-full max-w-xl rounded-3xl bg-alabaster p-5 shadow-2xl border border-gold/30">
@@ -262,13 +217,13 @@ export default function HeaderNav() {
                     <img
                       src={p.images?.[0]?.url}
                       alt={p.images?.[0]?.alt || p.name}
-                      className="h-14 w-12 rounded-xl object-cover"
+                      className="h-14 w-11 rounded-xl object-cover object-top"
                     />
                     <div className="flex-1">
                       <p className="font-editorial text-lg font-medium text-plum">{p.name}</p>
                       <p className="text-xs text-obsidian/60">{p.fabric}</p>
                     </div>
-                    <span className="text-sm font-semibold text-plum">₹{p.price}</span>
+                    <span className="text-sm font-semibold text-plum tabular-nums">₹{p.price}</span>
                   </Link>
                 ))
               )}
@@ -323,7 +278,7 @@ export default function HeaderNav() {
             <div className="relative">
               <ShoppingBag className="h-5 w-5" />
               {bagCount > 0 && (
-                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-plum px-1 text-[10px] font-bold text-gold">
+                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-plum px-1 text-[10px] font-bold text-gold tabular-nums">
                   {bagCount}
                 </span>
               )}

@@ -12,21 +12,16 @@ export default function ScratchCardWidget() {
   const isDrawing = useRef(false);
 
   const pool = coupons.filter((c) => c.active && c.inScratchPool);
-  const [selectedCoupon, setSelectedCoupon] = useState(null);
-
-  useEffect(() => {
-    if (pool.length && !selectedCoupon) {
-      setSelectedCoupon(pool[0]);
-    }
-  }, [pool, selectedCoupon]);
+  const selectedCoupon = pool[0] || null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || revealed) return;
+    if (!canvas || revealed || !selectedCoupon) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
 
+    ctx.globalCompositeOperation = 'source-over';
     const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, '#DEC288');
     grad.addColorStop(0.5, '#C5A059');
@@ -34,13 +29,13 @@ export default function ScratchCardWidget() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.fillStyle = 'rgba(46, 17, 30, 0.78)';
+    ctx.fillStyle = 'rgba(46, 17, 30, 0.82)';
     ctx.font = '600 13px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('SCRATCH GOLD FOIL TO REVEAL', w / 2, h / 2 - 6);
     ctx.font = '500 11px sans-serif';
     ctx.fillText('NOOMI ATELIER PRIVILEGE', w / 2, h / 2 + 16);
-  }, [revealed]);
+  }, [revealed, selectedCoupon?.code]);
 
   const scratchAt = (clientX, clientY) => {
     const canvas = canvasRef.current;
@@ -157,7 +152,7 @@ export default function ScratchCardWidget() {
                 onPointerCancel={() => {
                   isDrawing.current = false;
                 }}
-                className="absolute inset-0 h-full w-full cursor-crosshair"
+                className="absolute inset-0 z-10 h-full w-full cursor-crosshair"
                 aria-label="Scratch off gold foil to reveal promo code"
               />
             )}
