@@ -63,7 +63,7 @@ export default function FabricExplorer() {
             href="/atelier"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-plum hover:text-gold"
           >
-            Open 3D Drape Studio <ArrowRight className="h-4 w-4" />
+            Sizing &amp; Customisation Guide <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 

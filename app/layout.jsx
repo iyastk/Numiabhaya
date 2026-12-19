@@ -11,6 +11,10 @@ import { buildOrganizationAndLocalBusinessSchema } from '@/lib/schema';
 
 export const metadata = {
   metadataBase: new URL(BRAND.siteUrl),
+  icons: {
+    icon: '/images/noomi-monogram.png',
+    apple: '/images/noomi-monogram.png',
+  },
   title: {
     default: `${BRAND.name} | ${BRAND.tagline} — Luxury Imported Nidha Abayas`,
     template: `%s | ${BRAND.name}`,

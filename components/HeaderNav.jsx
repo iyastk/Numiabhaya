@@ -108,13 +108,18 @@ export default function HeaderNav() {
             </div>
           </div>
 
-          {/* Center Column: True-Centered Tracked Uppercase Wordmark */}
+          {/* Center Column: Monogram + True-Centered Tracked Uppercase Wordmark */}
           <Link
             href="/"
-            className="flex flex-col items-center text-center group"
+            className="flex items-center justify-center gap-2.5 text-center group"
             aria-label="Noomi Abayas Home"
           >
-            <span className="font-editorial text-xl md:text-[26px] font-semibold tracking-[0.28em] uppercase text-plum group-hover:text-gold transition-colors whitespace-nowrap">
+            <img
+              src="/images/noomi-monogram.png"
+              alt="Noomi Abayas Monogram"
+              className="h-9 md:h-11 w-auto object-contain shrink-0"
+            />
+            <span className="font-editorial text-lg md:text-[24px] font-semibold tracking-[0.26em] uppercase text-plum group-hover:text-gold transition-colors whitespace-nowrap">
               NOOMI ABAYAS
             </span>
           </Link>

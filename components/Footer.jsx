@@ -26,7 +26,11 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* 1. Brand */}
           <div className="space-y-3">
-            <p className="font-editorial text-3xl tracking-[0.22em] text-gold">NOOMI ABAYAS</p>
+            <img
+              src="/images/noomi-logo-gold.png"
+              alt="Noomi Abayas — Modest & Elegant Wear"
+              className="h-24 w-auto object-contain"
+            />
             <p className="text-sm text-alabaster/80">
               {BRAND.tagline} &bull; {BRAND.secondaryTagline}
             </p>
@@ -50,7 +54,7 @@ export default function Footer() {
             <ul className="space-y-2 text-alabaster/80">
               <li><Link href="/collections" className="hover:text-gold">All Collections</Link></li>
               <li><Link href="/wardrobe" className="hover:text-gold">From Her Wardrobe (Reels)</Link></li>
-              <li><Link href="/atelier" className="hover:text-gold">Bespoke Atelier &amp; 3D</Link></li>
+              <li><Link href="/atelier" className="hover:text-gold">Bespoke Atelier</Link></li>
               <li><Link href="/checkout" className="hover:text-gold">Express Checkout</Link></li>
               <li><Link href="/account" className="hover:text-gold">Client Account</Link></li>
             </ul>

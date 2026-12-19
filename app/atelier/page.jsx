@@ -1,14 +1,14 @@
 import React from 'react';
-import { Sparkles, Ruler, MessageCircle } from 'lucide-react';
-import DrapeShowcase3D from '@/components/DrapeShowcase3D';
+import { Ruler, MessageCircle } from 'lucide-react';
+import FabricExplorer from '@/components/FabricExplorer';
 import JsonLd from '@/components/JsonLd';
 import { BRAND, ABAYA_SIZES, buildWhatsAppUrl } from '@/lib/constants';
 import { buildBreadcrumbSchema } from '@/lib/schema';
 
 export const metadata = {
-  title: 'Chemmad Bespoke Atelier & 3D Nidha Showcase',
+  title: 'Chemmad Bespoke Atelier & Custom Sizing Guide',
   description:
-    'Experience interactive 3D Nidha fabric physics, view our height-to-abaya-length chart (52–60), and request custom tailoring from Chemmad, Malappuram.',
+    'Explore Noomi Abayas Imported Nidha fabrics, view our height-to-abaya-length chart (52–60), and request custom tailoring from Chemmad, Malappuram.',
   alternates: { canonical: '/atelier' },
 };
 
@@ -21,7 +21,23 @@ export default function AtelierPage() {
   return (
     <div className="min-h-screen bg-alabaster pb-24 md:pb-12">
       <JsonLd data={breadcrumb} />
-      <DrapeShowcase3D />
+
+      <section className="bg-plum text-alabaster py-12 md:py-16 px-4 md:px-8">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-xs uppercase tracking-[0.28em] text-gold font-semibold">
+            {BRAND.name} &bull; {BRAND.shortLocation}
+          </p>
+          <h1 className="font-editorial text-4xl md:text-6xl font-semibold mt-2">
+            Chemmad Bespoke Atelier
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm md:text-base text-alabaster/80 leading-relaxed">
+            Weightless Imported Nidha tailored to your exact height, sleeve cut, and preference in
+            our Malappuram workshop.
+          </p>
+        </div>
+      </section>
+
+      <FabricExplorer />
 
       <section className="py-12 md:py-16 px-4 md:px-8 mx-auto max-w-5xl space-y-10">
         <div className="text-center max-w-2xl mx-auto">
