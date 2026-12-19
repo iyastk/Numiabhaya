@@ -1,0 +1,25 @@
+Create .env.local from .env.example: Copy .env.example to .env.local in the project root and fill in the keys below.
+
+Firebase Setup (Auth + Firestore + Storage):
+
+Create a project in Firebase Console.
+Enable Authentication → Email/Password and Google sign-in providers.
+Create a Cloud Firestore database (start in production mode and allow public reads for products, heroSlides, reels, coupons; restrict writes to your admin email).
+Register a Web App in Project Settings and copy apiKey, authDomain, projectId, storageBucket, messagingSenderId, and appId into NEXT_PUBLIC_FIREBASE_* in .env.local.
+Set NEXT_PUBLIC_ADMIN_EMAILS=your-admin-email@domain.com (and create that user in Firebase Auth so only you can access /admin).
+
+Cloudinary Setup (Free-Tier Image & 9:16 Video Uploads):
+
+Create a free account on Cloudinary.
+Go to Settings → Upload → Upload Presets → click Add upload preset → set Signing Mode to Unsigned.
+Paste your Cloud Name (NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME) and Upload Preset (NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET) into .env.local.
+
+Online Payment Gateway (Optional — COD already works out-of-the-box):
+
+Create a merchant account on Razorpay or Cashfree and complete KYC.
+Add NEXT_PUBLIC_RAZORPAY_KEY_ID or NEXT_PUBLIC_CASHFREE_APP_ID to .env.local and wire your server-side order-verification webhook before accepting live card/UPI payments.
+
+Domain, Hosting & Search Console:
+
+Deploy to Vercel (free tier) or Netlify, add the same .env.local variables in the hosting dashboard, and set NEXT_PUBLIC_SITE_URL=https://noomiabayas.com (your live domain).
+Submit https://yourdomain.com/sitemap.xml in Google Search Console so Google, Google Lens, and AI crawlers index your products, /llms.txt, and /api/products.json.
