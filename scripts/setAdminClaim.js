@@ -43,3 +43,4 @@ run().catch((err) => {
   console.error('Failed to assign admin claim:', err.message);
   process.exit(1);
 });
+

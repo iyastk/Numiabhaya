@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,43 +9,52 @@ import {
   Sparkles,
   ClipboardList,
   SlidersHorizontal,
+  Play,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { formatPrice } from '@/lib/constants';
 import {
-  DRESSROOM_MODELS,
   COLOR_TAGS,
   WEAVE_OPTIONS,
-  EMBROIDERY_OPTIONS,
   SHADOW_PATTERNS,
   SHADOW_INTENSITIES,
   ROOM_TABS,
 } from '@/src/data/dressroom';
+import { DRESSROOM_MODELS } from '@/src/data/dressroomModels';
+import { EMBROIDERY_CRAFTS } from '@/src/data/embroideryLibrary';
+import StudioGarmentStage from '@/components/dressroom/StudioGarmentStage';
 import CustomizerDrawer from '@/components/dressroom/CustomizerDrawer';
 import PlanDrawer from '@/components/dressroom/PlanDrawer';
 
-const ShowroomScene = dynamic(() => import('@/components/dressroom/ShowroomScene'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-alabaster text-plum">
-      <p className="font-editorial text-2xl tracking-widest animate-pulse">
-        ENTERING NOOMI DRESSROOM...
-      </p>
-    </div>
-  ),
-});
-
-const PLAN_STORAGE_KEY = 'noomi_dressroom_plan_v1';
+const PLAN_STORAGE_KEY = 'noomi_dressroom_plan_v2';
 
 export default function DressroomPage() {
   const { currency, products, addToCart } = useStore();
 
-  const [activeWall, setActiveWall] = useState('abayas'); // 'room' | 'abayas' | 'weaves' | 'sheilas' | 'trims'
-  const [isFocused, setIsFocused] = useState(false); // Mode A vs Mode B
-  const [focusedIndex, setFocusedIndex] = useState(0);
+  const [activeWall, setActiveWall] = useState('abayas');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isFocused, setIsFocused] = useState(false);
   const [isPlanOpen, setIsPlanOpen] = useState(false);
   const [justAddedToPlan, setJustAddedToPlan] = useState(false);
   const [planItems, setPlanItems] = useState([]);
+  const [stitchPreviewing, setStitchPreviewing] = useState(false);
+
+  const [layers, setLayers] = useState([]);
+  const [panelFinishes, setPanelFinishes] = useState({
+    Front: 'None',
+    Back: 'None',
+    'Left Sleeve': 'None',
+    'Right Sleeve': 'None',
+    'Hem / Border': 'None',
+    'Inner Neck Tag / Label': 'None',
+    'Matching Sheila Corner': 'None',
+  });
+  const [activeZone, setActiveZone] = useState('Front');
+  const [showInnerTag, setShowInnerTag] = useState(true);
+  const [tagSize, setTagSize] = useState('Standard 50 × 85 mm');
+
+  const focusedIndex = DRESSROOM_MODELS.findIndex((m) => m.id === 'classic-aline');
+  const [activeIdx, setActiveIdx] = useState(focusedIndex >= 0 ? focusedIndex : 0);
   const dragStartX = useRef(null);
 
   const [customState, setCustomState] = useState({
@@ -55,12 +63,13 @@ export default function DressroomPage() {
     weaveId: DRESSROOM_MODELS[0].defaultWeaveId,
     sleeveStyle: DRESSROOM_MODELS[0].defaultSleeve,
     frontOpen: DRESSROOM_MODELS[0].defaultFront,
+    pleatStyle: 'Knife',
     nursingZip: false,
+    wuduCuff: false,
     sheilaIncluded: true,
     tieBelt: false,
     embroidery: DRESSROOM_MODELS[0].defaultEmbroidery,
     neckLabelText: 'NOOMI ABAYAS',
-    motifUrl: '',
     size: '56',
     customFit: false,
     measureHeight: '',
@@ -69,12 +78,12 @@ export default function DressroomPage() {
     measureSleeve: '',
     notes: '',
     facingBack: false,
+    cameraPreset: 'FRONT',
     windSway: false,
     shadowPattern: 'Arched Window',
     shadowIntensity: 'Medium',
   });
 
-  // Load persisted Dressroom Plan from localStorage
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(PLAN_STORAGE_KEY);
@@ -93,21 +102,34 @@ export default function DressroomPage() {
     }
   };
 
-  const activeModel = DRESSROOM_MODELS[focusedIndex] || DRESSROOM_MODELS[0];
+  const activeModel = DRESSROOM_MODELS[activeIdx] || DRESSROOM_MODELS[0];
   const activeWeave =
     WEAVE_OPTIONS.find((w) => w.id === customState.weaveId) || WEAVE_OPTIONS[0];
-  const activeEmbroidery =
-    EMBROIDERY_OPTIONS.find((e) => e.id === customState.embroidery) || EMBROIDERY_OPTIONS[0];
   const activeColor =
     COLOR_TAGS.find((c) => c.id === customState.colorId) || COLOR_TAGS[0];
 
+  // Dynamic Pricing: base + weave + embellished zones/crafts + practical add-ons
+  const uniqueZones = new Set(layers.map((l) => l.zone)).size;
+  const craftAdd = layers.reduce((sum, l) => {
+    const c = EMBROIDERY_CRAFTS.find((cr) => cr.id === l.craft);
+    return sum + (c ? Math.round(c.addPrice * 0.5) : 250);
+  }, 0);
+  const addOnsPrice =
+    (customState.nursingZip ? 250 : 0) +
+    (customState.wuduCuff ? 150 : 0) +
+    (customState.tieBelt ? 200 : 0);
+
   const totalPriceInr =
-    activeModel.basePrice + activeWeave.addPrice + activeEmbroidery.addPrice;
+    activeModel.basePrice +
+    activeWeave.addPrice +
+    craftAdd +
+    uniqueZones * 150 +
+    addOnsPrice;
 
   const selectModelByIndex = (idx, enterFocus = true) => {
     const wrapped = (idx + DRESSROOM_MODELS.length) % DRESSROOM_MODELS.length;
     const m = DRESSROOM_MODELS[wrapped];
-    setFocusedIndex(wrapped);
+    setActiveIdx(wrapped);
     setJustAddedToPlan(false);
     setCustomState((prev) => ({
       ...prev,
@@ -118,11 +140,25 @@ export default function DressroomPage() {
       frontOpen: m.defaultFront,
       embroidery: m.defaultEmbroidery,
       facingBack: false,
+      cameraPreset: 'FRONT',
     }));
     if (enterFocus) {
       setActiveWall('abayas');
       setIsFocused(true);
     }
+  };
+
+  const handleApplyPreset = (preset) => {
+    setCustomState((prev) => ({
+      ...prev,
+      colorId: preset.colorId,
+      weaveId: preset.weaveId,
+      frontOpen: preset.frontOpen,
+      sleeveStyle: preset.sleeveStyle,
+      embroidery: preset.embroidery,
+      tieBelt: Boolean(preset.tieBelt),
+    }));
+    setJustAddedToPlan(false);
   };
 
   const handleAddToPlan = () => {
@@ -137,12 +173,20 @@ export default function DressroomPage() {
       weaveName: activeWeave.name,
       sleeveStyle: customState.sleeveStyle,
       frontOpen: customState.frontOpen,
+      pleatStyle: customState.pleatStyle,
       nursingZip: customState.nursingZip,
+      wuduCuff: customState.wuduCuff,
       sheilaIncluded: customState.sheilaIncluded,
       tieBelt: customState.tieBelt,
-      embroidery: customState.embroidery,
+      embroidery:
+        layers.length > 0
+          ? `${layers.length} custom placement(s)`
+          : customState.embroidery,
       neckLabelText: customState.neckLabelText,
-      motifUrl: customState.motifUrl,
+      showInnerTag,
+      tagSize,
+      layers,
+      panelFinishes,
       size: customState.size,
       customFit: customState.customFit,
       measureHeight: customState.measureHeight,
@@ -164,20 +208,22 @@ export default function DressroomPage() {
       name: `${item.modelName} (${item.colorName})`,
       price: item.priceInr,
       mrp: catalogMatch?.mrp || item.priceInr + 800,
-      images: [{ url: activeModel.image, alt: item.modelName }],
+      images: [{ url: activeModel.asset?.frontImage || '/images/abaya-plum-studio.jpg', alt: item.modelName }],
     };
   };
 
   const handleAddCurrentToBag = () => {
+    const placementSummary = layers.map((l) => `${l.zone}:${l.name}`).join(', ');
     const notesSummary = [
-      `${activeColor.name}`,
-      `${activeWeave.name}`,
+      activeColor.name,
+      activeWeave.name,
       `${customState.frontOpen} Front`,
-      `${customState.sleeveStyle}`,
-      customState.embroidery !== 'None' ? customState.embroidery : null,
+      customState.sleeveStyle,
+      placementSummary || (customState.embroidery !== 'None' ? customState.embroidery : null),
       customState.nursingZip ? 'Nursing Zip' : null,
+      customState.wuduCuff ? 'Wudu Cuff' : null,
       customState.tieBelt ? 'Tie Belt' : null,
-      customState.neckLabelText ? `Tag: ${customState.neckLabelText}` : null,
+      showInnerTag ? `Tag:${customState.neckLabelText}` : null,
       customState.notes || null,
     ]
       .filter(Boolean)
@@ -200,7 +246,7 @@ export default function DressroomPage() {
 
   const handleEditPlanItem = (item) => {
     const idx = DRESSROOM_MODELS.findIndex((m) => m.id === item.modelId);
-    if (idx >= 0) setFocusedIndex(idx);
+    if (idx >= 0) setActiveIdx(idx);
     setCustomState((prev) => ({
       ...prev,
       modelId: item.modelId,
@@ -208,12 +254,12 @@ export default function DressroomPage() {
       weaveId: item.weaveId,
       sleeveStyle: item.sleeveStyle,
       frontOpen: item.frontOpen,
+      pleatStyle: item.pleatStyle || 'Knife',
       nursingZip: Boolean(item.nursingZip),
+      wuduCuff: Boolean(item.wuduCuff),
       sheilaIncluded: item.sheilaIncluded !== false,
       tieBelt: Boolean(item.tieBelt),
-      embroidery: item.embroidery,
       neckLabelText: item.neckLabelText || 'NOOMI ABAYAS',
-      motifUrl: item.motifUrl || '',
       size: item.size || '56',
       customFit: Boolean(item.customFit),
       measureHeight: item.measureHeight || '',
@@ -222,35 +268,45 @@ export default function DressroomPage() {
       measureSleeve: item.measureSleeve || '',
       notes: item.notes || '',
     }));
+    if (Array.isArray(item.layers)) setLayers(item.layers);
+    if (item.panelFinishes) setPanelFinishes(item.panelFinishes);
+    if (typeof item.showInnerTag === 'boolean') setShowInnerTag(item.showInnerTag);
+    if (item.tagSize) setTagSize(item.tagSize);
+
     setIsPlanOpen(false);
     setIsFocused(true);
     setJustAddedToPlan(false);
   };
 
-  // Horizontal rack swipe in Mode A
   const handlePointerDown = (e) => {
-    if (isFocused || activeWall !== 'abayas') return;
+    if (isFocused || (activeWall !== 'abayas' && activeWall !== 'room')) return;
     dragStartX.current = e.clientX;
   };
   const handlePointerUp = (e) => {
-    if (isFocused || activeWall !== 'abayas' || dragStartX.current === null) return;
+    if (isFocused || (activeWall !== 'abayas' && activeWall !== 'room') || dragStartX.current === null) return;
     const diff = dragStartX.current - e.clientX;
-    if (diff > 55) selectModelByIndex(focusedIndex + 1, false);
-    if (diff < -55) selectModelByIndex(focusedIndex - 1, false);
+    if (diff > 55) selectModelByIndex(activeIdx + 1, false);
+    if (diff < -55) selectModelByIndex(activeIdx - 1, false);
     dragStartX.current = null;
+  };
+
+  const triggerStitchPreview = () => {
+    setStitchPreviewing(true);
+    setTimeout(() => setStitchPreviewing(false), 1600);
   };
 
   return (
     <div
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="relative h-[calc(100vh-108px)] min-h-[600px] w-full overflow-hidden bg-alabaster select-none"
+      className="relative h-[calc(100vh-108px)] min-h-[620px] w-full overflow-hidden bg-alabaster select-none"
     >
-      {/* Full-Viewport 3D Showroom Canvas */}
-      <ShowroomScene
+      <StudioGarmentStage
         activeWall={activeWall}
         isFocused={isFocused}
-        focusedIndex={focusedIndex}
+        focusedIndex={activeIdx}
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
         onSelectModel={(idx) => selectModelByIndex(idx, true)}
         customState={customState}
         onSelectColor={(colorId) => {
@@ -267,14 +323,18 @@ export default function DressroomPage() {
           setJustAddedToPlan(false);
           setIsFocused(true);
         }}
+        layers={layers}
+        showInnerTag={showInnerTag}
+        tagSize={tagSize}
+        stitchPreviewing={stitchPreviewing}
       />
 
-      {/* Top-Left Mode Indicator & Quick Customize Button */}
+      {/* Top-Left Mode Pill + Customize */}
       <div className="pointer-events-none fixed top-[116px] left-4 md:left-6 z-20 flex items-center gap-2">
-        <div className="pointer-events-auto rounded-full bg-white/90 backdrop-blur-md border border-plum/15 px-4 py-2 shadow-sm flex items-center gap-2">
+        <div className="pointer-events-auto rounded-full bg-white/90 backdrop-blur-md border border-plum/15 px-3.5 py-2 shadow-sm flex items-center gap-2">
           <Sparkles className="h-3.5 w-3.5 text-gold" />
           <span className="text-xs font-semibold text-plum">
-            {isFocused ? '3D Studio Focus' : 'Virtual 3D Showroom'}
+            {isFocused ? 'Studio Focus' : 'Virtual Dressroom'}
           </span>
         </div>
 
@@ -290,7 +350,7 @@ export default function DressroomPage() {
         )}
       </div>
 
-      {/* Top-Right My Plan (N) Button */}
+      {/* Top-Right My Plan (N) */}
       <div className="fixed top-[116px] right-4 md:right-6 z-20">
         <button
           type="button"
@@ -303,13 +363,13 @@ export default function DressroomPage() {
         </button>
       </div>
 
-      {/* Mode A: Focused Rack Title & Price + Left/Right Rack Navigation */}
+      {/* Mode A: Focused Rack Title & Price */}
       {!isFocused && (activeWall === 'abayas' || activeWall === 'room') && (
         <div className="pointer-events-none fixed bottom-36 md:bottom-20 inset-x-0 z-20 flex flex-col items-center gap-2 px-4">
-          <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-white/90 backdrop-blur-md border border-plum/15 px-4 py-2 shadow-lg">
+          <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-white/95 backdrop-blur-md border border-plum/15 px-4 py-2 shadow-lg">
             <button
               type="button"
-              onClick={() => selectModelByIndex(focusedIndex - 1, false)}
+              onClick={() => selectModelByIndex(activeIdx - 1, false)}
               aria-label="Previous Abaya on Rack"
               className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
             >
@@ -324,12 +384,12 @@ export default function DressroomPage() {
                 {activeModel.name}
               </p>
               <p className="text-xs text-obsidian/70 tabular-nums">
-                From {formatPrice(activeModel.basePrice, currency)} &bull; Tap garment to customize
+                From {formatPrice(activeModel.basePrice, currency)} &bull; Tap to customize
               </p>
             </button>
             <button
               type="button"
-              onClick={() => selectModelByIndex(focusedIndex + 1, false)}
+              onClick={() => selectModelByIndex(activeIdx + 1, false)}
               aria-label="Next Abaya on Rack"
               className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
             >
@@ -339,7 +399,7 @@ export default function DressroomPage() {
         </div>
       )}
 
-      {/* Mode A: Floating Bottom Pill Navigation Bar (Room | Abayas | Weaves | Sheilas | Trims) */}
+      {/* Mode A: Bottom Room Wall Pill Navigation */}
       {!isFocused && (
         <nav
           aria-label="Dressroom Wall Navigation"
@@ -362,12 +422,18 @@ export default function DressroomPage() {
         </nav>
       )}
 
-      {/* Mode B: Mobile Quick Controls (FRONT/BACK & Wind Sway) */}
+      {/* Mode B: Mobile Quick Controls */}
       {isFocused && (
         <div className="flex md:hidden fixed top-[164px] left-4 z-20 items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setCustomState((p) => ({ ...p, facingBack: !p.facingBack }))}
+            onClick={() =>
+              setCustomState((p) => ({
+                ...p,
+                facingBack: !p.facingBack,
+                cameraPreset: !p.facingBack ? 'BACK' : 'FRONT',
+              }))
+            }
             className="min-h-[36px] rounded-full bg-plum px-3.5 text-xs font-semibold text-gold shadow-md inline-flex items-center gap-1.5"
           >
             <RotateCw className="h-3.5 w-3.5" />
@@ -388,33 +454,45 @@ export default function DressroomPage() {
         </div>
       )}
 
-      {/* Mode B: Controls Directly Below Garment (FRONT/BACK, Arrows, Wind Sway, Studio Shadow) */}
+      {/* Mode B: Desktop Studio Controls (FRONT/BACK/SLEEVE, Wind Sway, Stitch Preview, Studio Shadow) */}
       {isFocused && (
-        <div className="hidden md:flex fixed bottom-5 left-6 z-20 flex-col gap-2 max-w-[540px]">
+        <div className="hidden md:flex fixed bottom-5 left-6 z-20 flex-col gap-2 max-w-[600px]">
           <div className="flex flex-wrap items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-plum/15 px-3 py-1.5 shadow-lg">
             <button
               type="button"
-              onClick={() => selectModelByIndex(focusedIndex - 1, true)}
+              onClick={() => selectModelByIndex(activeIdx - 1, true)}
               aria-label="Previous Model"
-              className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setCustomState((p) => ({ ...p, facingBack: !p.facingBack }))}
-              className="min-h-[36px] rounded-full bg-plum px-4 text-xs font-semibold text-gold inline-flex items-center gap-1.5"
-            >
-              <RotateCw className="h-3.5 w-3.5" />
-              {customState.facingBack ? 'BACK' : 'FRONT'}
-            </button>
+            {['FRONT', 'BACK', 'SLEEVE'].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() =>
+                  setCustomState((p) => ({
+                    ...p,
+                    cameraPreset: preset,
+                    facingBack: preset === 'BACK',
+                  }))
+                }
+                className={`min-h-[34px] rounded-full px-3 text-xs font-semibold transition-colors ${
+                  customState.cameraPreset === preset
+                    ? 'bg-plum text-gold'
+                    : 'bg-alabaster text-plum hover:bg-plum/10'
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
 
             <button
               type="button"
-              onClick={() => selectModelByIndex(focusedIndex + 1, true)}
+              onClick={() => selectModelByIndex(activeIdx + 1, true)}
               aria-label="Next Model"
-              className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -422,7 +500,7 @@ export default function DressroomPage() {
             <button
               type="button"
               onClick={() => setCustomState((p) => ({ ...p, windSway: !p.windSway }))}
-              className={`min-h-[36px] rounded-full px-3 text-xs font-semibold inline-flex items-center gap-1.5 border ${
+              className={`min-h-[34px] rounded-full px-3 text-xs font-semibold inline-flex items-center gap-1 border ${
                 customState.windSway
                   ? 'border-gold bg-gold/20 text-plum'
                   : 'border-plum/20 text-obsidian/75'
@@ -431,9 +509,17 @@ export default function DressroomPage() {
               <Wind className="h-3.5 w-3.5" />
               Wind Sway
             </button>
+
+            <button
+              type="button"
+              onClick={triggerStitchPreview}
+              className="min-h-[34px] rounded-full border border-gold/60 bg-gold/15 px-3 text-xs font-semibold text-plum inline-flex items-center gap-1 hover:bg-gold/30"
+            >
+              <Play className="h-3 w-3 fill-current" />
+              Play Stitch Preview
+            </button>
           </div>
 
-          {/* Studio Shadow Backdrop Selector */}
           <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-plum/15 px-3 py-2 shadow-lg text-[11px]">
             <span className="font-semibold text-plum mr-1">Shadow:</span>
             {SHADOW_PATTERNS.map((pat) => (
@@ -469,7 +555,7 @@ export default function DressroomPage() {
         </div>
       )}
 
-      {/* Mode B: Right-Side Floating White Customization Drawer */}
+      {/* Mode B: Right-Side Floating Customizer + Canva 2D Studio */}
       <CustomizerDrawer
         isOpen={isFocused}
         onClose={() => setIsFocused(false)}
@@ -479,6 +565,20 @@ export default function DressroomPage() {
           setJustAddedToPlan(false);
         }}
         onSelectModel={(idx) => selectModelByIndex(idx, true)}
+        onApplyPreset={handleApplyPreset}
+        layers={layers}
+        setLayers={(next) => {
+          setLayers(next);
+          setJustAddedToPlan(false);
+        }}
+        panelFinishes={panelFinishes}
+        setPanelFinishes={setPanelFinishes}
+        activeZone={activeZone}
+        setActiveZone={setActiveZone}
+        showInnerTag={showInnerTag}
+        setShowInnerTag={setShowInnerTag}
+        tagSize={tagSize}
+        setTagSize={setTagSize}
         currency={currency}
         totalPriceInr={totalPriceInr}
         justAddedToPlan={justAddedToPlan}
