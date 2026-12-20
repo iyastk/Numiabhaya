@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
   const orgSchema = buildOrganizationAndLocalBusinessSchema();
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -53,7 +53,10 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-alabaster text-obsidian antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-alabaster text-obsidian antialiased"
+      >
         <JsonLd data={orgSchema} />
         <StoreProvider>
           <HeaderNav />
