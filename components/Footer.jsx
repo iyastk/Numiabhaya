@@ -2,25 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { Phone, MapPin, Instagram, MessageCircle } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '@/lib/constants';
+import FloatingWhatsApp from './FloatingWhatsApp';
 
 export default function Footer() {
   const trustBadges = ['UPI', 'Visa / Mastercard', 'India COD', 'DHL Express'];
 
   return (
     <>
-      {/* Floating WhatsApp Concierge Button */}
-      <a
-        href={buildWhatsAppUrl(
-          'Assalamu Alaikum Noomi Abayas! I would like help with sizing or placing an order.'
-        )}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat with Noomi Abayas on WhatsApp"
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 flex h-12 md:h-13 items-center gap-2 rounded-full bg-emerald-700 px-4 text-xs font-semibold text-white shadow-2xl hover:bg-emerald-800 transition-colors"
-      >
-        <MessageCircle className="h-5 w-5 shrink-0" />
-        <span className="hidden sm:inline">WhatsApp Order</span>
-      </a>
+      <FloatingWhatsApp />
 
       <footer className="bg-plum text-alabaster pt-14 pb-28 md:pb-10 border-t border-gold/25">
         <div className="mx-auto max-w-7xl px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">

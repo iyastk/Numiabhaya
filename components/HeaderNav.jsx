@@ -7,7 +7,7 @@ import {
   Search,
   ShoppingBag,
   Home,
-  Film,
+  Sparkles,
   Grid,
   User,
   X,
@@ -51,6 +51,7 @@ export default function HeaderNav() {
     { href: '/collections', label: 'Collections' },
     { href: '/wardrobe', label: 'Wardrobe' },
     { href: '/atelier', label: 'Atelier' },
+    { href: '/dressroom', label: 'Dressroom' },
     { href: '/about', label: 'About' },
   ];
 
@@ -254,13 +255,13 @@ export default function HeaderNav() {
           </Link>
 
           <Link
-            href="/wardrobe"
+            href="/dressroom"
             className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              pathname === '/wardrobe' ? 'text-plum font-bold' : 'text-obsidian/70'
+              pathname === '/dressroom' ? 'text-plum font-bold' : 'text-obsidian/70'
             }`}
           >
-            <Film className="h-5 w-5" />
-            <span>Wardrobe</span>
+            <Sparkles className="h-5 w-5" />
+            <span>Dressroom</span>
           </Link>
 
           <Link
