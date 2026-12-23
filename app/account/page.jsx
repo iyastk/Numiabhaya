@@ -38,9 +38,9 @@ export default function AccountPage() {
   return (
     <div className="min-h-screen bg-alabaster pb-28 md:pb-16">
       <div className="mx-auto max-w-4xl px-4 md:px-8 pt-10 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-gold font-semibold">
+            <p className="text-xs uppercase tracking-[0.28em] text-gold-ink font-semibold">
               Client Atelier
             </p>
             <h1 className="font-editorial text-3xl md:text-5xl font-semibold text-plum mt-1">
@@ -71,6 +71,8 @@ export default function AccountPage() {
                   required
                   type="text"
                   placeholder="Full Name"
+                  autoComplete="name"
+                  aria-label="Full name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
@@ -80,6 +82,8 @@ export default function AccountPage() {
                 required
                 type="email"
                 placeholder="Email Address"
+                autoComplete="email"
+                aria-label="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
@@ -88,6 +92,8 @@ export default function AccountPage() {
                 required
                 type="password"
                 placeholder="Password"
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                aria-label="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
@@ -117,7 +123,7 @@ export default function AccountPage() {
           </div>
         ) : (
           <div className="space-y-5">
-            <div className="flex gap-2">
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
               {[
                 { id: 'orders', label: 'Orders', icon: Package },
                 { id: 'wallet', label: 'Coupon Wallet', icon: Ticket },
@@ -127,7 +133,7 @@ export default function AccountPage() {
                   key={id}
                   type="button"
                   onClick={() => setTab(id)}
-                  className={`min-h-[48px] rounded-full px-5 text-xs font-semibold flex items-center gap-2 ${
+                  className={`min-h-[48px] shrink-0 whitespace-nowrap rounded-full px-4 md:px-5 text-xs font-semibold flex items-center gap-2 ${
                     tab === id ? 'bg-plum text-gold' : 'bg-white border border-plum/15 text-obsidian'
                   }`}
                 >

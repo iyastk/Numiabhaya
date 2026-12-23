@@ -10,6 +10,7 @@ export default function ScratchCardWidget() {
   const [revealed, setRevealed] = useState(false);
   const [saved, setSaved] = useState(false);
   const isDrawing = useRef(false);
+  const strokes = useRef(0);
 
   const pool = coupons.filter((c) => c.active && c.inScratchPool);
   const selectedCoupon = pool[0] || null;
@@ -17,7 +18,7 @@ export default function ScratchCardWidget() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || revealed || !selectedCoupon) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const w = canvas.width;
     const h = canvas.height;
 
@@ -49,6 +50,8 @@ export default function ScratchCardWidget() {
     ctx.arc(x, y, 22, 0, Math.PI * 2);
     ctx.fill();
 
+    // Reading pixels is costly, so only measure progress every few moves.
+    if (++strokes.current % 6) return;
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     let cleared = 0;
     for (let i = 3; i < pixels.length; i += 16) {

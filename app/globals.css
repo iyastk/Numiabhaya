@@ -7,6 +7,8 @@
   --color-obsidian: #1C1917;
   --color-gold: #C9A45C;
   --color-gold-light: #DEC288;
+  /* Gold for text on light backgrounds: meets 4.5:1 contrast. */
+  --color-gold-ink: #7A5C22;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 }
@@ -26,7 +28,28 @@
     background-color: #F9F6F2;
     color: #1C1917;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #9C7A33;
+    outline-offset: 2px;
+  }
+
+  button, a, select, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* iOS zooms the page when a focused field is under 16px. */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
 
   h1, h2, h3, h4, .font-editorial {
@@ -48,4 +71,20 @@
 
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes slide-in-right { from { transform: translateX(100%); } }
+@keyframes rise-in { from { transform: translateY(24px); opacity: 0; } }
+
+.anim-fade { animation: fade-in 0.25s ease-out; }
+.anim-drawer { animation: slide-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.anim-rise { animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

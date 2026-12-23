@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Phone, MapPin, Instagram, MessageCircle } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '@/lib/constants';
 import FloatingWhatsApp from './FloatingWhatsApp';
+import HideOnRoute from './HideOnRoute';
 
 export default function Footer() {
   const trustBadges = ['UPI', 'Visa / Mastercard', 'India COD', 'DHL Express'];
@@ -11,6 +12,7 @@ export default function Footer() {
     <>
       <FloatingWhatsApp />
 
+      <HideOnRoute path="/dressroom">
       <footer className="bg-plum text-alabaster pt-14 pb-28 md:pb-10 border-t border-gold/25">
         <div className="mx-auto max-w-7xl px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* 1. Brand */}
@@ -40,7 +42,7 @@ export default function Footer() {
             <p className="text-xs font-semibold uppercase tracking-widest text-gold">
               Shop
             </p>
-            <ul className="space-y-2 text-alabaster/80">
+            <ul className="space-y-0.5 text-alabaster/80 [&_a]:inline-block [&_a]:py-1.5">
               <li><Link href="/collections" className="hover:text-gold">All Collections</Link></li>
               <li><Link href="/wardrobe" className="hover:text-gold">From Her Wardrobe (Reels)</Link></li>
               <li><Link href="/atelier" className="hover:text-gold">Bespoke Atelier</Link></li>
@@ -54,7 +56,7 @@ export default function Footer() {
             <p className="text-xs font-semibold uppercase tracking-widest text-gold">
               Customer Care &amp; Policies
             </p>
-            <ul className="space-y-2 text-alabaster/80">
+            <ul className="space-y-0.5 text-alabaster/80 [&_a]:inline-block [&_a]:py-1.5">
               <li><Link href="/atelier" className="hover:text-gold">Size Guide (52–60)</Link></li>
               <li><Link href="/atelier#custom" className="hover:text-gold">Customisation Guide</Link></li>
               <li><Link href="/about" className="hover:text-gold">Shipping &amp; COD</Link></li>
@@ -78,7 +80,7 @@ export default function Footer() {
                 <a
                   key={phone}
                   href={`tel:${phone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-2 text-alabaster/80 hover:text-gold"
+                  className="flex min-h-[36px] items-center gap-2 text-alabaster/80 hover:text-gold"
                 >
                   <Phone className="h-4 w-4 text-gold" />
                   {phone}
@@ -89,7 +91,7 @@ export default function Footer() {
               href={BRAND.instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 text-alabaster/80 hover:text-gold"
+              className="flex min-h-[36px] items-center gap-2 text-alabaster/80 hover:text-gold"
             >
               <Instagram className="h-4 w-4 text-gold" />
               {BRAND.instagram}
@@ -121,6 +123,7 @@ export default function Footer() {
           </div>
         </div>
       </footer>
+      </HideOnRoute>
     </>
   );
 }

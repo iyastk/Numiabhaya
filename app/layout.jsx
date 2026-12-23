@@ -3,7 +3,6 @@ import './globals.css';
 import { StoreProvider } from '@/context/StoreContext';
 import HeaderNav from '@/components/HeaderNav';
 import BagDrawer from '@/components/BagDrawer';
-import AccountDrawer from '@/components/AccountDrawer';
 import Footer from '@/components/Footer';
 import JsonLd from '@/components/JsonLd';
 import { BRAND } from '@/lib/constants';
@@ -40,6 +39,13 @@ export const metadata = {
   },
 };
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#1E0A13',
+};
+
 export default function RootLayout({ children }) {
   const orgSchema = buildOrganizationAndLocalBusinessSchema();
 
@@ -63,7 +69,6 @@ export default function RootLayout({ children }) {
           <main>{children}</main>
           <Footer />
           <BagDrawer />
-          <AccountDrawer />
         </StoreProvider>
       </body>
     </html>

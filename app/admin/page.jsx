@@ -46,8 +46,8 @@ export default function AdminCmsPage() {
   } = useStore();
 
   const [activeTab, setActiveTab] = useState('hero');
-  const [adminEmail, setAdminEmail] = useState('admin@noomiabayas.com');
-  const [adminPass, setAdminPass] = useState('noomi2026');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPass, setAdminPass] = useState('');
   const [authError, setAuthError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -164,8 +164,8 @@ export default function AdminCmsPage() {
 
           {!isFirebaseConfigured && (
             <p className="rounded-2xl bg-alabaster p-3 text-xs text-obsidian/70">
-              <strong>Zero-Config Demo Mode:</strong> Pre-filled with{' '}
-              <code>admin@noomiabayas.com</code>. Changes persist immediately to localStorage.
+              <strong>Zero-Config Demo Mode:</strong> Sign in with{' '}
+              <code>admin@noomiabayas.com</code> and any password. Changes stay in this browser only.
             </p>
           )}
         </div>

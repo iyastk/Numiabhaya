@@ -41,12 +41,12 @@ export default function AtelierPage() {
 
       <section className="py-12 md:py-16 px-4 md:px-8 mx-auto max-w-5xl space-y-10">
         <div className="text-center max-w-2xl mx-auto">
-          <p className="text-xs uppercase tracking-[0.28em] text-gold font-semibold">
+          <p className="text-xs uppercase tracking-[0.28em] text-gold-ink font-semibold">
             Precision Fit &bull; Sizes 52–60
           </p>
-          <h1 className="font-editorial text-3xl md:text-5xl font-semibold text-plum mt-2">
+          <h2 className="font-editorial text-3xl md:text-5xl font-semibold text-plum mt-2">
             Custom Sizing &amp; Height Guide
-          </h1>
+          </h2>
           <p className="mt-3 text-sm md:text-base text-obsidian/75">
             Every Noomi Abaya can be customised as per your preference — length, sleeve cut,
             nursing-friendly concealed zips, and matching Sheila borders.
@@ -57,26 +57,26 @@ export default function AtelierPage() {
           <table className="w-full text-left text-sm">
             <thead className="bg-plum text-gold">
               <tr>
-                <th className="px-5 py-3.5">Abaya Size</th>
-                <th className="px-5 py-3.5">Recommended Height (ft)</th>
-                <th className="px-5 py-3.5">Recommended Height (cm)</th>
-                <th className="px-5 py-3.5">Garment Length</th>
+                <th className="px-3 md:px-5 py-3.5">Abaya Size</th>
+                <th className="px-3 md:px-5 py-3.5">Recommended Height (ft)</th>
+                <th className="px-3 md:px-5 py-3.5">Recommended Height (cm)</th>
+                <th className="px-3 md:px-5 py-3.5">Garment Length</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-plum/10">
               {ABAYA_SIZES.map((row) => (
                 <tr key={row.size} className="hover:bg-alabaster/60">
-                  <td className="px-5 py-3.5 font-bold text-plum">Size {row.size}</td>
-                  <td className="px-5 py-3.5">{row.heightFt}</td>
-                  <td className="px-5 py-3.5">{row.heightCm}</td>
-                  <td className="px-5 py-3.5 font-medium">{row.lengthIn}</td>
+                  <td className="px-3 md:px-5 py-3.5 font-bold text-plum">Size {row.size}</td>
+                  <td className="px-3 md:px-5 py-3.5">{row.heightFt}</td>
+                  <td className="px-3 md:px-5 py-3.5">{row.heightCm}</td>
+                  <td className="px-3 md:px-5 py-3.5 font-medium">{row.lengthIn}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        <div className="rounded-3xl bg-plum p-6 md:p-10 text-alabaster flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div id="custom" className="scroll-mt-24 rounded-3xl bg-plum p-6 md:p-10 text-alabaster flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-gold font-semibold">
               <Ruler className="h-4 w-4" />

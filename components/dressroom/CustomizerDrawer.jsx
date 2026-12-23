@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import {
   X,
+  ChevronDown,
   Check,
   ShoppingBag,
   MessageCircle,
@@ -32,6 +33,9 @@ export default function CustomizerDrawer({
   onAddToPlan,
   onOpenPlan,
   onAddToBag,
+  sheetRef,
+  expanded,
+  onToggleExpanded,
 }) {
   const [section, setSection] = useState('style'); // 'style' | 'pattern' | 'size'
   const [panelView, setPanelView] = useState('Front'); // 'Front' | 'Back' | 'Sleeves' | 'Inner Neck Tag'
@@ -82,12 +86,13 @@ export default function CustomizerDrawer({
   return (
     <aside
       aria-label="3D Abaya Customizer"
-      className="fixed bottom-16 md:bottom-auto md:top-[120px] right-0 md:right-5 z-30 w-full md:w-[390px] max-h-[62vh] md:max-h-[calc(100vh-145px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden"
+      ref={sheetRef}
+      className="absolute bottom-0 md:bottom-auto md:top-3 right-0 md:right-4 z-30 w-full md:w-[390px] max-h-[52%] [@media(max-height:700px)]:max-h-[62%] md:max-h-[calc(100%-24px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-plum/10">
+      <div className="flex items-center justify-between px-5 py-2 md:py-3.5 border-b border-plum/10">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-ink">
             Live 3D Customizer
           </p>
           <h2 className="font-editorial text-xl font-semibold text-plum truncate">
@@ -96,16 +101,25 @@ export default function CustomizerDrawer({
         </div>
         <button
           type="button"
+          onClick={onToggleExpanded}
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Collapse options to see the abaya' : 'Show options'}
+          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum md:hidden"
+        >
+          <ChevronDown className={`h-5 w-5 transition-transform ${expanded ? '' : 'rotate-180'}`} />
+        </button>
+        <button
+          type="button"
           onClick={onClose}
           aria-label="Exit Focus Customizer"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
       {/* Section Tabs */}
-      <div className="grid grid-cols-3 gap-1 p-2 bg-alabaster/80 border-b border-plum/10">
+      <div className={`${expanded ? 'grid' : 'hidden md:grid'} shrink-0 grid-cols-3 gap-1 p-2 bg-alabaster/80 border-b border-plum/10`}>
         {[
           { id: 'style', label: 'Style & Fabric', icon: Layers },
           { id: 'pattern', label: 'Embroidery', icon: Sparkles },
@@ -128,7 +142,7 @@ export default function CustomizerDrawer({
       </div>
 
       {/* Scrollable Controls */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      <div className={`${expanded ? 'block' : 'hidden md:block'} min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 text-xs`}>
         {section === 'style' && (
           <>
             <div>
@@ -326,7 +340,7 @@ export default function CustomizerDrawer({
                         {emb.desc}
                       </p>
                     </div>
-                    <span className="font-semibold text-gold tabular-nums">
+                    <span className={`shrink-0 pl-2 font-semibold tabular-nums ${customState.embroidery === emb.id ? 'text-gold' : 'text-gold-ink'}`}>
                       {emb.addPrice > 0 ? `+${formatPrice(emb.addPrice, currency)}` : 'Free'}
                     </span>
                   </button>
@@ -410,6 +424,7 @@ export default function CustomizerDrawer({
               <div className="grid grid-cols-2 gap-2">
                 <input
                   placeholder="Height (e.g. 5'4)"
+                  aria-label="Height"
                   value={customState.measureHeight}
                   onChange={(e) =>
                     setCustomState((p) => ({ ...p, measureHeight: e.target.value }))
@@ -418,6 +433,7 @@ export default function CustomizerDrawer({
                 />
                 <input
                   placeholder="Length (inches)"
+                  aria-label="Length"
                   value={customState.measureLength}
                   onChange={(e) =>
                     setCustomState((p) => ({ ...p, measureLength: e.target.value }))
@@ -426,6 +442,7 @@ export default function CustomizerDrawer({
                 />
                 <input
                   placeholder="Bust (inches)"
+                  aria-label="Bust"
                   value={customState.measureBust}
                   onChange={(e) =>
                     setCustomState((p) => ({ ...p, measureBust: e.target.value }))
@@ -434,6 +451,7 @@ export default function CustomizerDrawer({
                 />
                 <input
                   placeholder="Sleeve Length (in)"
+                  aria-label="Sleeve Length"
                   value={customState.measureSleeve}
                   onChange={(e) =>
                     setCustomState((p) => ({ ...p, measureSleeve: e.target.value }))
@@ -446,6 +464,7 @@ export default function CustomizerDrawer({
             <textarea
               rows={2}
               placeholder="Tailoring notes (e.g. matching Sheila color, cuff width)"
+                  aria-label="Tailoring notes"
               value={customState.notes}
               onChange={(e) => setCustomState((p) => ({ ...p, notes: e.target.value }))}
               className="w-full rounded-xl border border-plum/20 p-3 text-xs"
@@ -455,9 +474,9 @@ export default function CustomizerDrawer({
       </div>
 
       {/* Footer Price, Plan & Order Actions */}
-      <div className="border-t border-plum/10 bg-white p-4 space-y-2.5">
+      <div className="shrink-0 border-t border-plum/10 bg-white p-3 md:p-4 space-y-2 md:space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-obsidian/65">
+          <span className="truncate text-xs text-obsidian/65">
             {activeColor.name} &bull; {activeWeave.name}
           </span>
           <span className="text-lg font-bold text-plum tabular-nums">
@@ -498,7 +517,7 @@ export default function CustomizerDrawer({
           href={buildWhatsAppUrl(waMessage)}
           target="_blank"
           rel="noreferrer"
-          className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/40 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
+          className={`${expanded ? 'flex' : 'hidden md:flex'} [@media(max-height:700px)]:hidden min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/40 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`}
         >
           <MessageCircle className="h-3.5 w-3.5" />
           WhatsApp Custom Order (+91 9544204466)

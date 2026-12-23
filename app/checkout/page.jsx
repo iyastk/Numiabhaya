@@ -43,9 +43,10 @@ export default function CheckoutPage() {
     if (!form.customerName || !form.phone || !form.address || cart.length === 0) return;
     setSubmitting(true);
 
+    // No payment gateway is wired up yet, so an online order is never marked paid.
     const paymentStatus =
       form.paymentMethod === 'Online'
-        ? `Paid (${form.gateway} SDK)`
+        ? `Awaiting payment (${form.gateway})`
         : 'Pending on Delivery';
 
     const order = await placeOrder({
@@ -94,7 +95,7 @@ export default function CheckoutPage() {
         {confirmedOrder ? (
           <div className="rounded-3xl bg-white p-8 border border-gold/40 text-center space-y-4 max-w-xl mx-auto">
             <CheckCircle2 className="h-14 w-14 text-emerald-700 mx-auto" />
-            <p className="text-xs uppercase tracking-widest text-gold font-semibold">
+            <p className="text-xs uppercase tracking-widest text-gold-ink font-semibold">
               Shukran, {confirmedOrder.customerName}
             </p>
             <h2 className="font-editorial text-3xl font-semibold text-plum">
@@ -139,6 +140,8 @@ export default function CheckoutPage() {
                 required
                 type="text"
                 placeholder="Full Name *"
+                autoComplete="name"
+                aria-label="Full name"
                 value={form.customerName}
                 onChange={(e) => setForm({ ...form, customerName: e.target.value })}
                 className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
@@ -148,20 +151,26 @@ export default function CheckoutPage() {
                   required
                   type="tel"
                   placeholder="WhatsApp / Mobile *"
-                  value={form.phone}
+                  autoComplete="tel"
+                inputMode="tel"
+                aria-label="WhatsApp or mobile number"
+                value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
                 />
                 <input
                   type="email"
                   placeholder="Email Address"
-                  value={form.email}
+                  autoComplete="email"
+                aria-label="Email address"
+                value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
                 />
               </div>
               <select
                 value={form.country}
+                aria-label="Shipping country"
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
                 className="w-full min-h-[48px] rounded-xl border border-plum/20 px-4 text-sm"
               >
@@ -175,6 +184,8 @@ export default function CheckoutPage() {
                 required
                 rows={3}
                 placeholder="Full Delivery Address & PIN/Postal Code *"
+                autoComplete="street-address"
+                aria-label="Delivery address"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 className="w-full rounded-xl border border-plum/20 p-3.5 text-sm"
@@ -210,9 +221,15 @@ export default function CheckoutPage() {
                   }`}
                 >
                   <CreditCard className="h-4 w-4" />
-                  Online (Razorpay / Cashfree)
+                  Online (UPI / Card)
                 </button>
               </div>
+
+              {form.paymentMethod === 'Online' && (
+                <p className="text-xs text-obsidian/70">
+                  You won&apos;t be charged now. We&apos;ll arrange payment with you on WhatsApp.
+                </p>
+              )}
 
               <button
                 type="submit"
@@ -222,7 +239,7 @@ export default function CheckoutPage() {
                 {submitting
                   ? 'Placing Order...'
                   : form.paymentMethod === 'Online'
-                  ? `Pay ${formatPrice(bagTotal, currency)}`
+                  ? `Place Order (${formatPrice(bagTotal, currency)})`
                   : `Place COD Order (${formatPrice(bagTotal, currency)})`}
               </button>
             </form>

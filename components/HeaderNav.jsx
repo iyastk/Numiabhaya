@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -13,7 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { CURRENCIES } from '@/lib/constants';
+import { CURRENCIES, formatPrice } from '@/lib/constants';
+import useOverlay from './useOverlay';
 
 export default function HeaderNav() {
   const pathname = usePathname();
@@ -24,19 +25,11 @@ export default function HeaderNav() {
     setIsBagOpen,
     isSearchOpen,
     setIsSearchOpen,
-    searchQuery,
-    setSearchQuery,
     products,
   } = useStore();
 
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setIsSearchOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isSearchOpen, setIsSearchOpen]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchRef = useOverlay(isSearchOpen, () => setIsSearchOpen(false));
 
   const searchResults = searchQuery.trim()
     ? products.filter(
@@ -58,15 +51,16 @@ export default function HeaderNav() {
   return (
     <>
       {/* 36px Thin Announcement Bar */}
-      <div className="h-9 bg-plum text-gold flex items-center justify-center px-4 text-[11px] sm:text-xs font-medium tracking-[0.18em] uppercase text-center">
-        <span>World Wide Shipping &bull; Custom Sizing (52–60) &bull; India COD Available</span>
+      <div className="h-9 bg-plum text-gold flex items-center justify-center whitespace-nowrap overflow-hidden px-3 text-[10px] sm:text-xs font-medium tracking-[0.14em] sm:tracking-[0.18em] uppercase">
+        <span className="sm:hidden">Worldwide Shipping &bull; Sizes 52–60 &bull; COD</span>
+        <span className="hidden sm:inline">World Wide Shipping &bull; Custom Sizing (52–60) &bull; India COD Available</span>
       </div>
 
       {/* Balanced 3-Column Sticky Header (72px Desktop / 56px Mobile) */}
       <header className="sticky top-0 z-40 border-b border-plum/10 backdrop-blur-md bg-alabaster/90">
-        <div className="mx-auto grid h-14 md:h-[72px] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 md:px-8 gap-2">
+        <div className="mx-auto flex h-14 md:h-[72px] max-w-7xl items-center justify-between px-3 md:px-8 gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           {/* Left Column: 4 Concise Links (Desktop) / Currency (Mobile) */}
-          <div className="flex items-center justify-start">
+          <div className="hidden lg:flex items-center justify-start">
             <nav
               aria-label="Primary Navigation"
               className="hidden lg:flex items-center gap-6 text-sm font-medium tracking-wide text-obsidian/80"
@@ -89,30 +83,12 @@ export default function HeaderNav() {
               })}
             </nav>
 
-            <div className="lg:hidden">
-              <label htmlFor="currency-select-mobile" className="sr-only">
-                Select Currency
-              </label>
-              <select
-                id="currency-select-mobile"
-                aria-label="Select Currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="min-h-[40px] cursor-pointer rounded-full border border-plum/20 bg-white/80 px-2.5 text-xs font-semibold text-plum focus:outline-none focus:ring-2 focus:ring-gold"
-              >
-                {Object.values(CURRENCIES).map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
           {/* Center Column: Monogram + True-Centered Tracked Uppercase Wordmark */}
           <Link
             href="/"
-            className="flex items-center justify-center gap-2.5 text-center group"
+            className="flex min-w-0 items-center gap-2 md:gap-2.5 group"
             aria-label="Noomi Abayas Home"
           >
             <img
@@ -120,14 +96,14 @@ export default function HeaderNav() {
               alt="Noomi Abayas Monogram"
               className="h-9 md:h-11 w-auto object-contain shrink-0"
             />
-            <span className="font-editorial text-lg md:text-[24px] font-semibold tracking-[0.26em] uppercase text-plum group-hover:text-gold transition-colors whitespace-nowrap">
+            <span className="font-editorial text-[13px] min-[360px]:text-[15px] min-[380px]:text-[17px] md:text-[24px] font-semibold tracking-[0.08em] min-[360px]:tracking-[0.14em] md:tracking-[0.26em] uppercase text-plum group-hover:text-gold-ink transition-colors whitespace-nowrap">
               NOOMI ABAYAS
             </span>
           </Link>
 
           {/* Right Column: INR ₹ + Search + Account + Bag */}
           <div className="flex items-center justify-end gap-1.5 md:gap-2.5">
-            <div className="hidden lg:block">
+            <div>
               <label htmlFor="currency-select" className="sr-only">
                 Select Currency
               </label>
@@ -136,7 +112,7 @@ export default function HeaderNav() {
                 aria-label="Select Currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="min-h-[40px] cursor-pointer rounded-full border border-plum/20 bg-white/80 px-3 text-xs font-semibold tracking-wider text-plum focus:outline-none focus:ring-2 focus:ring-gold"
+                className="min-h-[40px] w-[86px] md:w-auto cursor-pointer rounded-full border border-plum/20 bg-white/80 px-2 md:px-3 text-xs font-semibold tracking-wider text-plum focus:outline-none focus:ring-2 focus:ring-gold"
               >
                 {Object.values(CURRENCIES).map((c) => (
                   <option key={c.code} value={c.code}>
@@ -180,8 +156,18 @@ export default function HeaderNav() {
 
       {/* Instant Search Overlay */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-obsidian/60 backdrop-blur-sm p-4 pt-16">
-          <div className="w-full max-w-xl rounded-3xl bg-alabaster p-5 shadow-2xl border border-gold/30">
+        <div
+          className="anim-fade fixed inset-0 z-50 flex items-start justify-center bg-obsidian/60 backdrop-blur-sm p-3 pt-4 md:pt-16"
+          onClick={(e) => e.target === e.currentTarget && setIsSearchOpen(false)}
+        >
+          <div
+            ref={searchRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search abayas"
+            tabIndex={-1}
+            className="anim-rise w-full max-w-xl rounded-3xl bg-alabaster p-4 md:p-5 shadow-2xl border border-gold/30"
+          >
             <div className="flex items-center gap-3 border-b border-plum/15 pb-3">
               <Search className="h-5 w-5 text-plum" />
               <input
@@ -203,7 +189,7 @@ export default function HeaderNav() {
               </button>
             </div>
 
-            <div className="mt-4 max-h-80 overflow-y-auto space-y-2">
+            <div className="mt-4 max-h-[min(60dvh,26rem)] overflow-y-auto overscroll-contain space-y-2">
               {searchQuery.trim() === '' ? (
                 <p className="text-sm text-obsidian/60 py-4 text-center">
                   Try searching &ldquo;Plum&rdquo;, &ldquo;Nidha&rdquo;, &ldquo;Bisht&rdquo;, or &ldquo;Trench&rdquo;.
@@ -225,11 +211,11 @@ export default function HeaderNav() {
                       alt={p.images?.[0]?.alt || p.name}
                       className="h-14 w-11 rounded-xl object-cover object-top"
                     />
-                    <div className="flex-1">
-                      <p className="font-editorial text-lg font-medium text-plum">{p.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-editorial text-lg font-medium text-plum">{p.name}</p>
                       <p className="text-xs text-obsidian/60">{p.fabric}</p>
                     </div>
-                    <span className="text-sm font-semibold text-plum tabular-nums">₹{p.price}</span>
+                    <span className="text-sm font-semibold text-plum tabular-nums">{formatPrice(p.price, currency)}</span>
                   </Link>
                 ))
               )}

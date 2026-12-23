@@ -50,7 +50,7 @@ export default function AboutPage() {
           </ul>
         </div>
 
-        <div className="rounded-3xl bg-white p-6 border border-plum/10 space-y-3">
+        <div id="returns" className="scroll-mt-24 rounded-3xl bg-white p-6 border border-plum/10 space-y-3">
           <Globe className="h-6 w-6 text-gold" />
           <h2 className="font-editorial text-2xl font-semibold text-plum">
             India &amp; Worldwide Shipping

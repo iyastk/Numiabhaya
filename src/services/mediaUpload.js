@@ -1,3 +1,5 @@
+import { getFirebase } from '@/lib/firebase';
+
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -71,7 +73,11 @@ export async function uploadToImageKit(
     throw new Error('ImageKit public key or URL endpoint is missing.');
   }
 
-  const authRes = await fetch('/api/imagekit-auth');
+  const fb = await getFirebase();
+  const idToken = await fb?.auth.currentUser?.getIdToken();
+  const authRes = await fetch('/api/imagekit-auth', {
+    headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+  });
   if (!authRes.ok) {
     throw new Error('Failed to obtain ImageKit upload signature.');
   }

@@ -3,6 +3,7 @@
 import React from 'react';
 import { X, Copy, Trash2, Pencil, ShoppingBag, MessageCircle, Sparkles } from 'lucide-react';
 import { formatPrice, buildWhatsAppUrl } from '@/lib/constants';
+import useOverlay from '@/components/useOverlay';
 
 export default function PlanDrawer({
   isOpen,
@@ -14,6 +15,7 @@ export default function PlanDrawer({
   onRemoveItem,
   onAddAllToBag,
 }) {
+  const panelRef = useOverlay(isOpen, onClose);
   if (!isOpen) return null;
 
   const totalPlanInr = planItems.reduce((sum, item) => sum + (item.priceInr || 0), 0);
@@ -31,11 +33,21 @@ export default function PlanDrawer({
         ].join('\n');
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-obsidian/55 backdrop-blur-sm">
-      <div className="flex h-full w-full max-w-md flex-col bg-alabaster text-obsidian shadow-2xl">
+    <div
+      className="anim-fade fixed inset-0 z-50 flex justify-end bg-obsidian/55 backdrop-blur-sm"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="My Abaya Plan"
+        tabIndex={-1}
+        className="anim-drawer flex h-full w-full max-w-md flex-col bg-alabaster text-obsidian shadow-2xl">
         <div className="flex items-center justify-between border-b border-plum/10 px-5 py-4 bg-white">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-ink">
               Multi-Design Comparison
             </p>
             <h2 className="font-editorial text-2xl font-semibold text-plum">

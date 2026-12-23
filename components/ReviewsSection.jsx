@@ -59,7 +59,7 @@ export default function ReviewsSection() {
         {/* Verified Reviews */}
         <div>
           <div className="text-center max-w-xl mx-auto mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-ink">
               4.9 / 5 Verified Client Rating
             </p>
             <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-plum mt-1">

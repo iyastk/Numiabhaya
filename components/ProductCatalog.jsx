@@ -29,7 +29,7 @@ export default function ProductCatalog() {
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-ink">
               Curated Modesty
             </p>
             <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-plum mt-1">
@@ -37,13 +37,14 @@ export default function ProductCatalog() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`min-h-[44px] rounded-full px-4 text-xs sm:text-sm font-medium transition-colors ${
+                aria-pressed={selectedCategory === cat}
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs sm:text-sm font-medium transition-colors ${
                   selectedCategory === cat
                     ? 'bg-plum text-gold shadow-sm'
                     : 'border border-plum/20 bg-white text-obsidian/80 hover:border-plum'
@@ -56,7 +57,7 @@ export default function ProductCatalog() {
         </div>
 
         {/* Aligned 4-Column 3:4 Portrait Grid — No Vertical Stagger */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 items-stretch">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 items-stretch">
           {filtered.map((product) => {
             const off = Math.round(((product.mrp - product.price) / product.mrp) * 100);
             const primaryImg = product.images?.[0];
@@ -72,6 +73,7 @@ export default function ProductCatalog() {
                 >
                   <img
                     src={primaryImg?.url}
+                    decoding="async"
                     alt={primaryImg?.alt || product.name}
                     className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
@@ -89,8 +91,8 @@ export default function ProductCatalog() {
                   )}
                 </Link>
 
-                <div className="flex flex-1 flex-col p-3.5 md:p-5">
-                  <p className="text-[11px] uppercase tracking-wider text-gold font-semibold">
+                <div className="flex flex-1 flex-col p-3 md:p-5">
+                  <p className="line-clamp-1 text-[10px] md:text-[11px] uppercase tracking-wider text-gold-ink font-semibold">
                     {product.fabric}
                   </p>
                   <Link href={`/products/${product.slug}`}>
@@ -98,28 +100,29 @@ export default function ProductCatalog() {
                       {product.name}
                     </h3>
                   </Link>
-                  <p className="mt-1 text-xs text-obsidian/65 line-clamp-2">
+                  <p className="mt-1 hidden text-xs text-obsidian/65 sm:line-clamp-2">
                     {product.shortDescription}
                   </p>
 
-                  <div className="mt-auto pt-4 border-t border-plum/10 flex items-center justify-between gap-2">
-                    <div className="tabular-nums">
+                  <div className="mt-auto pt-3 md:pt-4 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
                       <span className="text-base md:text-lg font-bold text-plum">
                         {formatPrice(product.price, currency)}
                       </span>
-                      <span className="ml-1.5 text-xs line-through text-obsidian/40">
+                      <span className="text-xs line-through text-obsidian/50">
                         {formatPrice(product.mrp, currency)}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex w-full items-center gap-1.5 sm:w-auto">
                       <button
                         type="button"
                         onClick={() => addToCart(product, '56', 1, '')}
                         aria-label={`Quick add ${product.name} to Shopping Bag`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full bg-plum text-alabaster hover:bg-plum-deep transition-colors"
+                        className="flex h-11 flex-1 sm:w-11 sm:flex-none items-center justify-center gap-2 rounded-full bg-plum text-xs font-semibold text-alabaster hover:bg-plum-deep active:scale-95 transition"
                       >
                         <ShoppingBag className="h-4 w-4 text-gold" />
+                        <span className="sm:hidden">Add</span>
                       </button>
                       <Link
                         href={`/products/${product.slug}`}
@@ -135,6 +138,19 @@ export default function ProductCatalog() {
             );
           })}
         </div>
+
+        {filtered.length === 0 && (
+          <div className="rounded-3xl border border-plum/10 bg-white p-10 text-center">
+            <p className="font-editorial text-2xl text-plum">Nothing in this edit yet</p>
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('All')}
+              className="mt-4 min-h-[44px] rounded-full bg-plum px-6 text-sm font-semibold text-gold"
+            >
+              View all abayas
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

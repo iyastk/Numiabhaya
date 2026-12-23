@@ -58,9 +58,26 @@ export function createShadowTexture(pattern = 'None') {
     ctx.restore();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
+  // Convert to a soft-edged alpha mask (white = shadow) for use as an alphaMap.
+  const mask = document.createElement('canvas');
+  mask.width = 512;
+  mask.height = 512;
+  const out = mask.getContext('2d');
+  out.fillStyle = '#000';
+  out.fillRect(0, 0, 512, 512);
+  out.filter = 'invert(1) blur(7px)';
+  out.globalCompositeOperation = 'lighter';
+  out.drawImage(canvas, 0, 0);
+  out.filter = 'none';
+  // Feather the outer edge so the projection has no visible rectangle.
+  out.globalCompositeOperation = 'multiply';
+  const fade = out.createRadialGradient(256, 256, 130, 256, 256, 256);
+  fade.addColorStop(0, '#fff');
+  fade.addColorStop(1, '#000');
+  out.fillStyle = fade;
+  out.fillRect(0, 0, 512, 512);
+
+  return new THREE.CanvasTexture(mask);
 }
 
 /**

@@ -1,14 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import {
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  onAuthStateChanged,
-} from 'firebase/auth';
-import { auth, googleProvider, isFirebaseConfigured } from '@/lib/firebase';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { getFirebase, isFirebaseConfigured } from '@/lib/firebase';
 import { dataAdapter } from '@/lib/storageAdapter';
 import {
   SEED_HERO_SLIDES,
@@ -20,6 +13,11 @@ import {
 
 const StoreContext = createContext(null);
 
+const adminEmails = () =>
+  (process.env.NEXT_PUBLIC_ADMIN_EMAILS || 'admin@noomiabayas.com')
+    .split(',')
+    .map((s) => s.trim().toLowerCase());
+
 export function StoreProvider({ children }) {
   const [heroSlides, setHeroSlides] = useState(SEED_HERO_SLIDES);
   const [products, setProducts] = useState(SEED_PRODUCTS);
@@ -28,7 +26,7 @@ export function StoreProvider({ children }) {
   const [orders, setOrders] = useState(SEED_ORDERS);
 
   const [cart, setCart] = useState([]);
-  const [currency, setCurrency] = useState('INR');
+  const [currency, setCurrencyState] = useState('INR');
   const [walletCoupons, setWalletCoupons] = useState([]);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [user, setUser] = useState(null);
@@ -36,10 +34,8 @@ export function StoreProvider({ children }) {
 
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [activeReel, setActiveReel] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -59,6 +55,7 @@ export function StoreProvider({ children }) {
       setCoupons(c);
       setOrders(o);
       setCart(dataAdapter.getCart());
+      setCurrencyState(dataAdapter.getCurrency());
       setWalletCoupons(dataAdapter.getWalletCoupons());
       setAddresses(dataAdapter.getAddresses());
       if (!isFirebaseConfigured) {
@@ -69,30 +66,29 @@ export function StoreProvider({ children }) {
     load();
 
     let unsub = () => {};
-    if (isFirebaseConfigured && auth) {
-      unsub = onAuthStateChanged(auth, (fbUser) => {
-        if (fbUser) {
+    getFirebase()
+      .then((fb) => {
+        if (!fb || !mounted) return;
+        unsub = fb.authSdk.onAuthStateChanged(fb.auth, (fbUser) => {
+          if (!fbUser) return setUser(null);
           setUser({
             uid: fbUser.uid,
             name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Client',
             email: fbUser.email,
-            role:
-              (process.env.NEXT_PUBLIC_ADMIN_EMAILS || 'admin@noomiabayas.com')
-                .split(',')
-                .map((s) => s.trim().toLowerCase())
-                .includes((fbUser.email || '').toLowerCase())
-                ? 'admin'
-                : 'client',
+            role: adminEmails().includes((fbUser.email || '').toLowerCase()) ? 'admin' : 'client',
           });
-        } else {
-          setUser(null);
-        }
-      });
-    }
+        });
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
       unsub();
     };
+  }, []);
+
+  const setCurrency = useCallback((code) => {
+    setCurrencyState(code);
+    dataAdapter.saveCurrency(code);
   }, []);
 
   const addToCart = useCallback((product, size = '56', qty = 1, customNotes = '') => {
@@ -165,6 +161,9 @@ export function StoreProvider({ children }) {
       const clean = (code || '').trim().toUpperCase();
       const found = coupons.find((c) => c.code.toUpperCase() === clean && c.active);
       if (!found) return { ok: false, error: 'Invalid or expired promo code.' };
+      if (found.expiry && new Date(`${found.expiry}T23:59:59`) < new Date()) {
+        return { ok: false, error: 'This promo code has expired.' };
+      }
       if (subtotal < found.minSpend) {
         return { ok: false, error: `Minimum spend ₹${found.minSpend} required.` };
       }
@@ -177,6 +176,7 @@ export function StoreProvider({ children }) {
   const placeOrder = useCallback(async (orderPayload) => {
     const newOrder = {
       ...orderPayload,
+      ...(user?.uid ? { userId: user.uid } : {}),
       id: `NM-2026-${Math.floor(1000 + Math.random() * 9000)}`,
       status: 'Order Placed',
       createdAt: new Date().toISOString(),
@@ -185,34 +185,29 @@ export function StoreProvider({ children }) {
     setOrders(nextOrders);
     clearCart();
     return newOrder;
-  }, [clearCart]);
+  }, [clearCart, user]);
 
   const loginClient = async (email, password, isSignUp = false, name = '') => {
-    if (isFirebaseConfigured && auth) {
-      if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
+    if (isFirebaseConfigured) {
+      const fb = await getFirebase();
+      const fn = isSignUp ? fb.authSdk.createUserWithEmailAndPassword : fb.authSdk.signInWithEmailAndPassword;
+      await fn(fb.auth, email, password);
       return;
     }
-    const adminEmails = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || 'admin@noomiabayas.com')
-      .split(',')
-      .map((s) => s.trim().toLowerCase());
-    const role = adminEmails.includes(email.toLowerCase()) ? 'admin' : 'client';
     const localUser = {
       uid: `local-${Date.now()}`,
       name: name || email.split('@')[0],
       email,
-      role,
+      role: adminEmails().includes(email.toLowerCase()) ? 'admin' : 'client',
     };
     setUser(localUser);
     dataAdapter.saveUser(localUser);
   };
 
   const loginWithGoogle = async () => {
-    if (isFirebaseConfigured && auth && googleProvider) {
-      await signInWithPopup(auth, googleProvider);
+    if (isFirebaseConfigured) {
+      const fb = await getFirebase();
+      await fb.authSdk.signInWithPopup(fb.auth, fb.googleProvider);
       return;
     }
     const demoUser = {
@@ -226,8 +221,9 @@ export function StoreProvider({ children }) {
   };
 
   const logoutUser = async () => {
-    if (isFirebaseConfigured && auth) {
-      await signOut(auth);
+    if (isFirebaseConfigured) {
+      const fb = await getFirebase();
+      await fb.authSdk.signOut(fb.auth);
     }
     setUser(null);
     dataAdapter.saveUser(null);
@@ -291,16 +287,17 @@ export function StoreProvider({ children }) {
 
   const bagCount = cart.reduce((acc, item) => acc + item.qty, 0);
   const bagSubtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-  const bagDiscount = appliedCoupon
-    ? appliedCoupon.type === 'percent'
+  const couponEligible = Boolean(appliedCoupon) && bagSubtotal >= (appliedCoupon.minSpend || 0);
+  const bagDiscount = !couponEligible
+    ? 0
+    : appliedCoupon.type === 'percent'
       ? Math.round((bagSubtotal * appliedCoupon.value) / 100)
-      : appliedCoupon.value
-    : 0;
+      : appliedCoupon.value;
   const bagTotal = Math.max(0, bagSubtotal - bagDiscount);
 
-  return (
-    <StoreContext.Provider
-      value={{
+  // Stable identity: consumers only re-render when store state actually changes.
+  const value = useMemo(
+    () => ({
         hydrated,
         heroSlides,
         products,
@@ -324,14 +321,10 @@ export function StoreProvider({ children }) {
         setIsBagOpen,
         isSearchOpen,
         setIsSearchOpen,
-        isAccountOpen,
-        setIsAccountOpen,
         activeReel,
         setActiveReel,
         selectedCategory,
         setSelectedCategory,
-        searchQuery,
-        setSearchQuery,
         addToCart,
         updateCartQty,
         removeFromCart,
@@ -352,11 +345,17 @@ export function StoreProvider({ children }) {
         saveCoupon,
         deleteCoupon,
         updateOrderStatus,
-      }}
-    >
-      {children}
-    </StoreContext.Provider>
+    }),
+    // The plain functions above only close over the state listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      hydrated, heroSlides, products, reels, coupons, orders, cart, currency, walletCoupons,
+      appliedCoupon, user, addresses, isBagOpen, isSearchOpen, activeReel, selectedCategory,
+      applyCouponCode, placeOrder,
+    ]
   );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() {

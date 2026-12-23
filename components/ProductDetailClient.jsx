@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ShoppingBag,
@@ -31,14 +31,40 @@ export default function ProductDetailClient({ product: initialProduct }) {
   const activeImg = images[activeImgIdx] || images[0];
   const off = Math.round(((product.mrp - product.price) / product.mrp) * 100);
 
-  const handlePointerMove = (e) => {
+  const gesture = useRef(null);
+
+  const locate = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     setLoupePos({ x, y });
-    setLoupeActive(true);
+  };
+
+  const showImage = (idx) => {
+    setActiveImgIdx((idx + images.length) % images.length);
+    setLoupeActive(false);
+  };
+
+  // Mouse: hover loupe. Touch: tap to zoom then drag to pan, swipe to change photo.
+  const onPointerDown = (e) => {
+    gesture.current = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerMove = (e) => {
+    if (e.pointerType === 'mouse') setLoupeActive(true);
+    if (e.pointerType === 'mouse' || loupeActive) locate(e);
+  };
+  const onPointerUp = (e) => {
+    const start = gesture.current;
+    gesture.current = null;
+    if (!start || e.pointerType === 'mouse') return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!loupeActive && images.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      showImage(activeImgIdx + (dx < 0 ? 1 : -1));
+    } else if (Math.hypot(dx, dy) < 8) {
+      locate(e);
+      setLoupeActive((v) => !v);
+    }
   };
 
   const whatsappMsg = `Assalamu Alaikum Noomi Abayas! I would like to order:\n• ${product.name}\n• Size: ${selectedSize}\n• Price: ${formatPrice(product.price, currency)}\n${customNotes ? `• Customisation: ${customNotes}` : ''}`;
@@ -47,7 +73,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
     <div className="bg-alabaster pb-28 md:pb-16">
       <div className="mx-auto max-w-7xl px-4 md:px-8 pt-6">
         <Link
-          href="/#collections"
+          href="/collections"
           className="inline-flex min-h-[48px] items-center gap-2 text-sm font-medium text-plum hover:text-gold"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -57,16 +83,18 @@ export default function ProductDetailClient({ product: initialProduct }) {
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-6 space-y-4">
             <div
-              onMouseMove={handlePointerMove}
-              onMouseLeave={() => setLoupeActive(false)}
-              onTouchMove={handlePointerMove}
-              onTouchEnd={() => setLoupeActive(false)}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && setLoupeActive(false)}
+              style={{ touchAction: loupeActive ? 'none' : 'pan-y' }}
               className="relative aspect-[3/4] w-full overflow-hidden rounded-3xl bg-white border border-plum/10 shadow-md cursor-crosshair select-none"
             >
               <img
                 src={activeImg?.url}
                 alt={activeImg?.alt || product.name}
                 className="h-full w-full object-cover"
+                draggable={false}
               />
 
               {loupeActive && (
@@ -85,7 +113,8 @@ export default function ProductDetailClient({ product: initialProduct }) {
 
               <div className="absolute bottom-3 right-3 rounded-full bg-obsidian/70 px-3 py-1.5 text-[11px] font-medium text-alabaster backdrop-blur-md flex items-center gap-1.5">
                 <ZoomIn className="h-3.5 w-3.5 text-gold" />
-                Fabric &amp; Embroidery Loupe (Hover / Drag)
+                <span className="md:hidden">{loupeActive ? 'Tap to close zoom' : 'Tap to zoom'}</span>
+                <span className="hidden md:inline">Hover to zoom</span>
               </div>
             </div>
 
@@ -95,7 +124,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => setActiveImgIdx(idx)}
+                    onClick={() => showImage(idx)}
                     aria-label={`View image ${idx + 1}`}
                     className={`h-24 w-20 rounded-2xl overflow-hidden border-2 transition-all ${
                       activeImgIdx === idx ? 'border-plum scale-105' : 'border-transparent opacity-70'
@@ -110,7 +139,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
 
           <div className="lg:col-span-6 space-y-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-ink">
                 {product.fabric} &bull; {product.color}
               </p>
               <h1 className="font-editorial text-3xl md:text-5xl font-semibold text-plum mt-2">
@@ -282,7 +311,7 @@ export default function ProductDetailClient({ product: initialProduct }) {
         </div>
       </div>
 
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 border-t border-plum/15 bg-alabaster/95 backdrop-blur-md px-4 py-2.5 flex items-center gap-2">
+      <div className="md:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] inset-x-0 z-30 border-t border-plum/15 bg-alabaster/95 backdrop-blur-md px-4 py-2.5 flex items-center gap-2">
         <a
           href={buildWhatsAppUrl(whatsappMsg)}
           target="_blank"

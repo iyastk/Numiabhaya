@@ -52,7 +52,7 @@ export default function FabricExplorer() {
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-ink">
               Material Intelligence
             </p>
             <h2 className="font-editorial text-3xl md:text-4xl font-semibold text-plum mt-1">
@@ -61,14 +61,14 @@ export default function FabricExplorer() {
           </div>
           <Link
             href="/atelier"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-plum hover:text-gold"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-plum hover:text-gold-ink"
           >
             Sizing &amp; Customisation Guide <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="lg:col-span-7 grid grid-cols-2 gap-3">
             {FABRICS.map((fab) => {
               const Icon = fab.icon;
               const isSelected = fab.id === activeId;
@@ -77,14 +77,15 @@ export default function FabricExplorer() {
                   key={fab.id}
                   type="button"
                   onClick={() => setActiveId(fab.id)}
-                  className={`text-left rounded-2xl p-5 border transition-all ${
+                  aria-pressed={isSelected}
+                  className={`text-left rounded-2xl p-4 md:p-5 border transition-all ${
                     isSelected
                       ? 'bg-plum text-alabaster border-gold shadow-lg'
                       : 'bg-alabaster text-obsidian border-plum/10 hover:border-plum/35'
                   }`}
                 >
                   <Icon className="h-5 w-5 text-gold mb-2" />
-                  <p className="font-editorial text-2xl font-semibold">{fab.name}</p>
+                  <p className="font-editorial text-xl md:text-2xl font-semibold leading-tight">{fab.name}</p>
                   <p
                     className={`text-xs mt-1 ${
                       isSelected ? 'text-gold' : 'text-obsidian/65'
@@ -99,7 +100,7 @@ export default function FabricExplorer() {
 
           <div className="lg:col-span-5 rounded-3xl bg-alabaster border border-plum/15 p-6 flex flex-col justify-between">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-widest text-gold">
+              <span className="text-xs font-semibold uppercase tracking-widest text-gold-ink">
                 Selected Weave
               </span>
               <h3 className="font-editorial text-3xl font-semibold text-plum mt-1">

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, X, ShoppingBag, Sparkles } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { formatPrice, ABAYA_SIZES } from '@/lib/constants';
+import useOverlay from './useOverlay';
 
 function ReelMedia({ reel, className = '' }) {
   const videoRef = useRef(null);
@@ -56,6 +57,7 @@ function ReelMedia({ reel, className = '' }) {
 export default function WardrobeReels() {
   const { reels, products, currency, activeReel, setActiveReel, addToCart } = useStore();
   const [reelSize, setReelSize] = useState('56');
+  const viewerRef = useOverlay(Boolean(activeReel), () => setActiveReel(null));
 
   const visibleReels = reels.filter((r) => !r.archived);
   const getProduct = (id) => products.find((p) => p.id === id) || products[0];
@@ -65,7 +67,7 @@ export default function WardrobeReels() {
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex items-end justify-between mb-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-gold-ink">
               Shoppable Lookbook
             </p>
             <h2 className="font-editorial text-3xl md:text-5xl font-semibold text-plum mt-1">
@@ -78,7 +80,7 @@ export default function WardrobeReels() {
           </span>
         </div>
 
-        <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4">
+        <div className="-mx-4 flex scroll-px-4 gap-3 md:gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 pb-4 md:mx-0 md:scroll-px-0 md:px-0">
           {visibleReels.map((reel) => {
             const prod = getProduct(reel.productId);
             if (!prod) return null;
@@ -90,7 +92,11 @@ export default function WardrobeReels() {
                 onClick={() => setActiveReel(reel)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => e.key === 'Enter' && setActiveReel(reel)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  setActiveReel(reel);
+                }}
                 aria-label={`Watch ${reel.title} and shop ${prod.name}`}
                 className="relative snap-start shrink-0 w-[72vw] sm:w-[270px] aspect-[9/16] rounded-3xl overflow-hidden bg-plum-deep shadow-lg cursor-pointer group border border-plum/10"
               >
@@ -142,8 +148,14 @@ export default function WardrobeReels() {
       </div>
 
       {activeReel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-obsidian/90 backdrop-blur-md p-0 sm:p-6">
-          <div className="relative h-full w-full sm:h-[88vh] sm:max-w-[420px] sm:rounded-3xl overflow-hidden bg-plum-deep shadow-2xl">
+        <div className="anim-fade fixed inset-0 z-50 flex items-center justify-center bg-obsidian/90 backdrop-blur-md p-0 sm:p-6">
+          <div
+            ref={viewerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeReel.title}
+            tabIndex={-1}
+            className="relative h-full w-full sm:h-[88vh] sm:max-w-[420px] sm:rounded-3xl overflow-hidden bg-plum-deep shadow-2xl">
             <ReelMedia reel={activeReel} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/40" />
 
@@ -160,7 +172,7 @@ export default function WardrobeReels() {
               const prod = getProduct(activeReel.productId);
               if (!prod) return null;
               return (
-                <div className="absolute bottom-0 inset-x-0 z-20 p-5 text-alabaster">
+                <div className="absolute bottom-0 inset-x-0 z-20 p-4 md:p-5 pb-safe text-alabaster">
                   <p className="text-xs uppercase tracking-widest text-gold font-semibold">
                     {activeReel.title}
                   </p>
