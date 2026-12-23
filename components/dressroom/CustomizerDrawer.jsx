@@ -87,15 +87,15 @@ export default function CustomizerDrawer({
     <aside
       aria-label="3D Abaya Customizer"
       ref={sheetRef}
-      className={`absolute bottom-0 md:bottom-auto md:top-3 right-0 md:right-4 z-30 w-full md:w-[390px] max-h-[52%] [@media(max-height:700px)]:max-h-[62%] md:max-h-[calc(100%-24px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden ${expanded ? 'h-[52%] [@media(max-height:700px)]:h-[62%] md:h-auto' : ''}`}
+      className={`absolute bottom-0 md:bottom-auto md:top-3 right-0 md:right-4 z-30 w-full md:w-[390px] max-h-[58%] [@media(max-height:700px)]:max-h-[66%] md:max-h-[calc(100%-24px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden ${expanded ? 'h-[58%] [@media(max-height:700px)]:h-[66%] md:h-auto' : ''}`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-2 md:py-3.5 border-b border-plum/10">
+      <div className="flex items-center justify-between px-4 py-1.5 md:px-5 md:py-3.5 border-b border-plum/10">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-ink">
             Live 3D Customizer
           </p>
-          <h2 className="font-editorial text-xl font-semibold text-plum truncate">
+          <h2 className="font-editorial text-lg md:text-xl font-semibold text-plum truncate">
             {activeModel.name}
           </h2>
         </div>
@@ -104,7 +104,7 @@ export default function CustomizerDrawer({
           onClick={onToggleExpanded}
           aria-expanded={expanded}
           aria-label={expanded ? 'Collapse options to see the abaya' : 'Show options'}
-          className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum md:hidden"
+          className="ml-auto flex h-9 w-9 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum md:hidden"
         >
           <ChevronDown className={`h-5 w-5 transition-transform ${expanded ? '' : 'rotate-180'}`} />
         </button>
@@ -112,14 +112,14 @@ export default function CustomizerDrawer({
           type="button"
           onClick={onClose}
           aria-label="Exit Focus Customizer"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
+          className="flex h-9 w-9 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-full hover:bg-plum/10 text-plum"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
       {/* Section Tabs */}
-      <div className={`${expanded ? 'grid' : 'hidden md:grid'} shrink-0 grid-cols-3 gap-1 p-2 bg-alabaster/80 border-b border-plum/10`}>
+      <div className={`${expanded ? 'grid' : 'hidden md:grid'} shrink-0 grid-cols-3 gap-1 p-1.5 md:p-2 bg-alabaster/80 border-b border-plum/10`}>
         {[
           { id: 'style', label: 'Style & Fabric', icon: Layers },
           { id: 'pattern', label: 'Embroidery', icon: Sparkles },
@@ -129,7 +129,7 @@ export default function CustomizerDrawer({
             key={id}
             type="button"
             onClick={() => setSection(id)}
-            className={`min-h-[40px] rounded-2xl text-[11px] font-semibold flex items-center justify-center gap-1 touch-manipulation transition active:scale-95 ${
+            className={`min-h-[36px] md:min-h-[40px] rounded-2xl text-[11px] font-semibold flex items-center justify-center gap-1 touch-manipulation transition active:scale-95 ${
               section === id
                 ? 'bg-plum text-gold shadow-sm'
                 : 'text-obsidian/75 hover:bg-white'
@@ -474,30 +474,30 @@ export default function CustomizerDrawer({
       </div>
 
       {/* Footer Price, Plan & Order Actions */}
-      <div className="shrink-0 border-t border-plum/10 bg-white p-3 md:p-4 space-y-2 md:space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="truncate text-xs text-obsidian/65">
+      <div className="shrink-0 border-t border-plum/10 bg-white px-3 py-2 md:p-4 space-y-1.5 md:space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[11px] md:text-xs text-obsidian/65">
             {activeColor.name} &bull; {activeWeave.name}
           </span>
-          <span className="text-lg font-bold text-plum tabular-nums">
+          <span className="text-base md:text-lg font-bold text-plum tabular-nums shrink-0">
             {formatPrice(totalPriceInr, currency)}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex items-center gap-2 md:grid md:grid-cols-2">
           {justAddedToPlan ? (
             <button
               type="button"
               onClick={onOpenPlan}
-              className="min-h-[44px] rounded-full bg-emerald-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+              className="flex-1 min-h-[40px] md:min-h-[44px] rounded-full bg-emerald-700 px-3 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
             >
-              Added to Plan ✓ &bull; View Plan
+              Added ✓ &bull; View Plan
             </button>
           ) : (
             <button
               type="button"
               onClick={onAddToPlan}
-              className="min-h-[44px] rounded-full bg-plum text-xs font-semibold text-gold hover:bg-plum-deep transition-colors"
+              className="flex-1 min-h-[40px] md:min-h-[44px] rounded-full bg-plum px-3 text-xs font-semibold text-gold hover:bg-plum-deep transition-colors"
             >
               Add to My Plan
             </button>
@@ -506,18 +506,29 @@ export default function CustomizerDrawer({
           <button
             type="button"
             onClick={onAddToBag}
-            className="min-h-[44px] rounded-full border border-plum bg-alabaster text-xs font-semibold text-plum hover:bg-plum/5 flex items-center justify-center gap-1.5"
+            className="flex-1 min-h-[40px] md:min-h-[44px] rounded-full border border-plum bg-alabaster px-3 text-xs font-semibold text-plum hover:bg-plum/5 flex items-center justify-center gap-1.5"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             Add to Bag
           </button>
+
+          <a
+            href={buildWhatsAppUrl(waMessage)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="WhatsApp Custom Order"
+            title="WhatsApp Custom Order (+91 9544204466)"
+            className="flex md:hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-700/40 text-emerald-800 hover:bg-emerald-50"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </a>
         </div>
 
         <a
           href={buildWhatsAppUrl(waMessage)}
           target="_blank"
           rel="noreferrer"
-          className={`${expanded ? 'flex' : 'hidden md:flex'} [@media(max-height:700px)]:hidden min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/40 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`}
+          className="hidden md:flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/40 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
         >
           <MessageCircle className="h-3.5 w-3.5" />
           WhatsApp Custom Order (+91 9544204466)
