@@ -70,6 +70,14 @@ function Slot({ offset, focused, active, spin, sway, spec, onPick, shadowMap }) 
 
   useEffect(() => invalidate(), [offset, focused, spec, invalidate]);
 
+  // A short settle softens the instant geometry swap on cut or sleeve changes.
+  const pop = useRef(1);
+  useEffect(() => {
+    if (!started.current) return;
+    pop.current = 0.95;
+    invalidate();
+  }, [spec.silhouette, spec.sleeveStyle, spec.frontOpen, invalidate]);
+
   useFrame((_, delta) => {
     const g = ref.current;
     const dt = Math.min(delta, 0.05);
@@ -85,6 +93,9 @@ function Slot({ offset, focused, active, spin, sway, spec, onPick, shadowMap }) 
     g.position.x = damp(g.position.x, x, 8, dt);
     g.position.z = damp(g.position.z, z, 8, dt);
     g.rotation.y = damp(g.rotation.y, ry, 9, dt);
+    pop.current = damp(pop.current, 1, 12, dt);
+    g.scale.x = g.scale.z = pop.current;
+    if (1 - pop.current > 0.001) invalidate();
     g.visible = !(away && Math.abs(g.position.x - x) < 0.6);
     if (Math.abs(g.position.x - x) > 0.002 || Math.abs(g.rotation.y - ry) > 0.002) invalidate();
   });
@@ -311,7 +322,7 @@ export default function ShowroomScene(props) {
     >
       <Canvas
         frameloop="demand"
-        dpr={[1, 1.75]}
+        dpr={window.matchMedia('(pointer: coarse)').matches ? [1, 1.5] : [1, 1.75]}
         camera={{ fov: FOV, near: 0.1, far: 60, position: [0, 1.2, 6] }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={(state) => {

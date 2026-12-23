@@ -87,7 +87,7 @@ export default function CustomizerDrawer({
     <aside
       aria-label="3D Abaya Customizer"
       ref={sheetRef}
-      className="absolute bottom-0 md:bottom-auto md:top-3 right-0 md:right-4 z-30 w-full md:w-[390px] max-h-[52%] [@media(max-height:700px)]:max-h-[62%] md:max-h-[calc(100%-24px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden"
+      className={`absolute bottom-0 md:bottom-auto md:top-3 right-0 md:right-4 z-30 w-full md:w-[390px] max-h-[52%] [@media(max-height:700px)]:max-h-[62%] md:max-h-[calc(100%-24px)] rounded-t-3xl md:rounded-3xl bg-white/95 backdrop-blur-md border border-plum/15 shadow-2xl flex flex-col overflow-hidden ${expanded ? 'h-[52%] [@media(max-height:700px)]:h-[62%] md:h-auto' : ''}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-2 md:py-3.5 border-b border-plum/10">
@@ -129,7 +129,7 @@ export default function CustomizerDrawer({
             key={id}
             type="button"
             onClick={() => setSection(id)}
-            className={`min-h-[40px] rounded-2xl text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors ${
+            className={`min-h-[40px] rounded-2xl text-[11px] font-semibold flex items-center justify-center gap-1 touch-manipulation transition active:scale-95 ${
               section === id
                 ? 'bg-plum text-gold shadow-sm'
                 : 'text-obsidian/75 hover:bg-white'
@@ -142,7 +142,7 @@ export default function CustomizerDrawer({
       </div>
 
       {/* Scrollable Controls */}
-      <div className={`${expanded ? 'block' : 'hidden md:block'} min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 text-xs`}>
+      <div key={section} className={`${expanded ? 'block' : 'hidden md:block'} min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 text-xs`}>
         {section === 'style' && (
           <>
             <div>

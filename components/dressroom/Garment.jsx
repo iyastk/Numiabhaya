@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import * as G from './garmentGeometry';
 import { createMotifTexture } from './textures';
@@ -33,7 +34,7 @@ function useDisposable(factory, deps) {
   return value;
 }
 
-export default function Garment({ spec, sway }) {
+function Garment({ spec, sway }) {
   const {
     silhouette, colorId, weaveId, sleeveStyle, frontOpen, embroidery,
     nursingZip, sheilaIncluded, tieBelt, neckLabelText, motifUrl,
@@ -47,7 +48,7 @@ export default function Garment({ spec, sway }) {
   const botanical = embroidery === 'Botanical Cuffs';
   const trimmed = embroidery !== 'None';
 
-  const mats = useDisposable(() => {
+  const look = useMemo(() => {
     const base = new THREE.Color(color.hex);
     const luminance = base.r * 0.21 + base.g * 0.72 + base.b * 0.07;
     // Very dark fabrics need a lifted albedo and sheen so folds stay readable.
@@ -63,13 +64,45 @@ export default function Garment({ spec, sway }) {
     });
     const sheilaTint = new THREE.Color(SHEILA_TONES[colorIndex]?.hex || color.hex);
     return {
-      body: makeFabric(sway, cloth(albedo)),
-      inner: makeFabric(sway, cloth(albedo.clone().multiplyScalar(0.55))),
-      sheila: makeFabric(sway, { ...cloth(sheilaTint), roughness: Math.min(0.9, weave.roughness + 0.12) }),
-      trim: makeFabric(sway, { color: color.trimHex, roughness: 0.32, metalness: 0.65 }),
-      skin: new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.75 }),
+      body: cloth(albedo),
+      inner: cloth(albedo.clone().multiplyScalar(0.55)),
+      sheila: { ...cloth(sheilaTint), roughness: Math.min(0.9, weave.roughness + 0.12) },
+      trim: { color: new THREE.Color(color.trimHex), roughness: 0.32, metalness: 0.65 },
     };
-  }, [colorId, weaveId, sway]);
+  }, [colorId, weaveId]);
+
+  // Materials are built once; colour and weave changes fade into them.
+  const mats = useDisposable(() => ({
+    ...Object.fromEntries(Object.entries(look).map(([k, v]) => [k, makeFabric(sway, v)])),
+    skin: new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.75 }),
+  }), [sway]);
+
+  const invalidate = useThree((s) => s.invalidate);
+  const fading = useRef(false);
+  useEffect(() => {
+    fading.current = true;
+    invalidate();
+  }, [look, invalidate]);
+
+  useFrame((_, delta) => {
+    if (!fading.current) return;
+    const t = 1 - Math.exp(-10 * Math.min(delta, 0.05));
+    let gap = 0;
+    Object.entries(look).forEach(([name, want]) => {
+      const m = mats[name];
+      Object.entries(want).forEach(([key, value]) => {
+        if (value?.isColor) {
+          m[key].lerp(value, t);
+          gap = Math.max(gap, Math.abs(m[key].r - value.r), Math.abs(m[key].g - value.g), Math.abs(m[key].b - value.b));
+        } else {
+          m[key] += (value - m[key]) * t;
+          gap = Math.max(gap, Math.abs(m[key] - value));
+        }
+      });
+    });
+    if (gap > 0.002) invalidate();
+    else fading.current = false;
+  });
 
   const body = useDisposable(() => {
     const shape = G.getShape(silhouette);
@@ -228,3 +261,9 @@ export default function Garment({ spec, sway }) {
     </group>
   );
 }
+
+// Skip re-rendering when only non-visual options (size, notes, shadow) change.
+const VISUAL = ['silhouette', 'colorId', 'weaveId', 'sleeveStyle', 'frontOpen', 'embroidery',
+  'nursingZip', 'sheilaIncluded', 'tieBelt', 'neckLabelText', 'motifUrl'];
+
+export default memo(Garment, (a, b) => a.sway === b.sway && VISUAL.every((k) => a.spec[k] === b.spec[k]));
